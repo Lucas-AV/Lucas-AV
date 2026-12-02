@@ -1,7 +1,7 @@
 import base64, io, json, re, tempfile, unittest
 from pathlib import Path
 from fontTools.ttLib import TTFont
-from tools.build_assets import CONTENT, DESC_WRAP, build, font_css, kpi_svg, wrap
+from tools.build_assets import CONTENT, DESC_WRAP, ROOT, build, font_css, kpi_svg, wrap
 
 WANT = {"pill-portfolio", "pill-cv", "pill-linkedin", "pill-email",
         "kpi-carristas-tasks", "kpi-confereai", "kpi-carristas-api"}
@@ -81,6 +81,23 @@ class AssetTests(unittest.TestCase):
         s = json.dumps(CONTENT, ensure_ascii=False)
         self.assertNotIn("dos commits", s)
         self.assertNotIn("%", s)
+
+
+class HeroTests(unittest.TestCase):
+    def test_hero_webp(self):
+        from PIL import Image, ImageChops, ImageStat
+        p = ROOT / "assets" / "a" / "hero.webp"
+        self.assertTrue(p.exists())
+        self.assertLessEqual(p.stat().st_size, 5 * 1024 * 1024)
+        with Image.open(p) as im:
+            self.assertTrue(im.is_animated)
+            self.assertGreaterEqual(im.n_frames, 60)
+            gray = lambda: im.convert("L").resize((220, 70))
+            im.seek(0)
+            first = gray()
+            im.seek(im.n_frames - 1)
+            last = gray()
+        self.assertLess(ImageStat.Stat(ImageChops.difference(first, last)).mean[0], 6.0)
 
 
 if __name__ == "__main__":
