@@ -161,6 +161,10 @@ class RenderTests(unittest.TestCase):
                 self.assertEqual(len(set(ramp)), n)
                 self.assertNotIn(pal["faint"], ramp)
 
+    def test_singular_dia_when_one(self):
+        self.assertEqual(bs._dias(1, "de sequência atual"), "dia de sequência atual")
+        self.assertEqual(bs._dias(30, "na maior sequência"), "dias na maior sequência")
+
     def test_languages_one_decimal_comma_and_outras(self):
         l = self.svg("languages")
         self.assertIn("Python 61,5%", l)
@@ -184,8 +188,13 @@ class RenderTests(unittest.TestCase):
         self.assertIn("~975 testes · LLM local", self.svg("project-confereai"))
 
 
+FULL = copy.deepcopy(RAW)
+FULL["repos"] = {n: {"commits": 1, "pushed_at": "2026-11-20T10:00:00Z", "language": "Go"}
+                 for rs in bs.PROJECT_REPOS.values() for n in rs}
+
+
 class MainTests(unittest.TestCase):
-    def run_main(self, out, raw=RAW):
+    def run_main(self, out, raw=FULL):
         with mock.patch.object(bs, "fetch", lambda t, n: raw),                 mock.patch.dict("os.environ", {"GH_TOKEN": "x"}),                 mock.patch.object(bs, "render", return_value=[]) as r:
             return bs.main(["--out", str(out)]), r
 
@@ -193,7 +202,7 @@ class MainTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             out = Path(t)
             today = datetime.now(timezone.utc).astimezone(bs.TZ).date()
-            d = bs.derive(RAW, today)
+            d = bs.derive(FULL, today)
             (out / "stats.json").write_text(json.dumps({**d, "updated": "01/01/2000"}))
             rc, r = self.run_main(out)
             self.assertEqual(rc, 0)
@@ -216,6 +225,30 @@ class MainTests(unittest.TestCase):
                 rc, r = self.run_main(out)
                 self.assertEqual(rc, 0)
                 r.assert_called_once()
+
+    def test_main_partial_fetch_keeps_old_stats(self):
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t)
+            (out / "stats.json").write_text(json.dumps({"total": 5}))
+            with self.assertRaisesRegex(RuntimeError, "repo fetch incomplete: Lucas-AV/ConfereAI"):
+                self.run_main(out, RAW)
+            self.assertEqual(json.loads((out / "stats.json").read_text()), {"total": 5})
+
+    def test_main_first_run_allows_partial_fetch(self):
+        with tempfile.TemporaryDirectory() as t:
+            rc, r = self.run_main(Path(t), RAW)
+            self.assertEqual(rc, 0)
+            r.assert_called_once()
+
+    def test_main_fetch_failure_keeps_old_stats_and_skips_render(self):
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t)
+            (out / "stats.json").write_text(json.dumps({"total": 5}))
+            with mock.patch.object(bs, "fetch", side_effect=RuntimeError("boom")),                     mock.patch.dict("os.environ", {"GH_TOKEN": "x"}),                     mock.patch.object(bs, "render") as r:
+                with self.assertRaises(RuntimeError):
+                    bs.main(["--out", str(out)])
+            r.assert_not_called()
+            self.assertEqual(json.loads((out / "stats.json").read_text()), {"total": 5})
 
     def test_main_writes_when_changed(self):
         with tempfile.TemporaryDirectory() as t:

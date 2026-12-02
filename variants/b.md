@@ -55,7 +55,7 @@
 <img src="assets/b/heading-linguagens.svg" width="100%" alt="Linguagens"></picture>
 <picture>
 <source media="(prefers-color-scheme: light)" srcset="assets/b/languages-light.svg">
-<img src="assets/b/languages.svg" width="100%" alt="Linguagens mais usadas"></picture>
+<img src="assets/b/languages.svg" width="100%" alt="Linguagens nos projetos em destaque"></picture>
 </p>
 
 <p align="center">

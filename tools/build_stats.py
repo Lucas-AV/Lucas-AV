@@ -141,6 +141,10 @@ def _banner(stats, pal):
     return ba.card_svg(W, 200, body, eyebrow + name + line, pal)
 
 
+def _dias(n, rest):
+    return ("dia " if n == 1 else "dias ") + rest
+
+
 def _kpi(value, label, pal):
     w = 214  # 4 cards + 3 gaps of 8px = 880
     body = (ba._t(16, 48, value, "Fraunces", 30, pal["accent_strong"])
@@ -179,7 +183,7 @@ def _languages(langs, pal):
     body += "</g>"
     for i, (l, c) in enumerate(zip(langs, cols)):
         lx, ly = 24 + (i % 3) * 280, 90 + (i // 3) * 26
-        label = f"{l['name']} {l['pct']:.1f}%".replace(".", ",")
+        label = f"{l['name']} " + f"{l['pct']:.1f}%".replace(".", ",")
         body += f'<circle cx="{lx + 5}" cy="{ly - 4}" r="5" fill="{c}"/>' + ba._t(lx + 18, ly, label, "Inter", 12.5, pal["ink"])
         txt += label
     return ba.card_svg(W, 90 + 26 * ((len(langs) - 1) // 3) + 24, body, txt, pal)
@@ -199,8 +203,8 @@ def render(stats, out_dir):
             ("atividade", "Atividade"), ("ritmo", "Ritmo mensal"), ("linguagens", "Linguagens"), ("projetos", "Projetos"))]
         jobs += [(f"kpi-{n}", _kpi(v, l, pal)) for n, v, l in (
             ("total", fmt_int(stats["total"]), "contribuições em 12 meses"),
-            ("streak", fmt_int(stats["current_streak"]), "dias de sequência atual"),
-            ("longest", fmt_int(stats["longest_streak"]), "dias na maior sequência"),
+            ("streak", fmt_int(stats["current_streak"]), _dias(stats["current_streak"], "de sequência atual")),
+            ("longest", fmt_int(stats["longest_streak"]), _dias(stats["longest_streak"], "na maior sequência")),
             ("active", f"{stats['active_days']}/{stats['days']}", "dias ativos no ano"))]
         jobs += [("months", _months(stats["months"], pal)), ("languages", _languages(stats["languages"], pal))]
         for p in ba.CONTENT["projects"]:
@@ -220,16 +224,22 @@ def main(argv=None):
     out = Path(ap.parse_args(argv).out)
     now = datetime.now(timezone.utc)
     today = now.astimezone(TZ).date()
-    stats = derive(fetch(os.environ["GH_TOKEN"], now), today)
-    stats["updated"] = today.strftime("%d/%m/%Y")
     f = out / "stats.json"
+    old = {}
     if f.exists():
         try:
             old = json.loads(f.read_text(encoding="utf-8"))
         except ValueError:  # corrupt file: regenerate
-            old = {}
+            pass
         if not isinstance(old, dict):
             old = {}
+    raw = fetch(os.environ["GH_TOKEN"], now)
+    missing = [n for n, r in raw["repos"].items() if r is None]
+    if missing and old:  # never overwrite good data with a partial fetch
+        raise RuntimeError("repo fetch incomplete: " + ", ".join(missing))
+    stats = derive(raw, today)
+    stats["updated"] = today.strftime("%d/%m/%Y")
+    if old:
         if {k: v for k, v in old.items() if k != "updated"} == {k: v for k, v in stats.items() if k != "updated"}:
             print("unchanged")
             return 0
