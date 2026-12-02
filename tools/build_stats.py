@@ -1,6 +1,9 @@
 """Fetch GitHub activity via GraphQL and derive panel stats (data layer only)."""
-import json
+import argparse, json, os, sys
 import urllib.request
+from pathlib import Path
+
+from tools import build_assets as ba
 from datetime import date, datetime, timedelta, timezone
 
 try:
@@ -19,14 +22,16 @@ PROJECT_REPOS = {
     "runic": ("Lucas-AV/runic",),
     "syntonia": ("Lucas-AV/SyntonIA",),
 }
+IGNORED_LANGUAGES = {"HTML", "CSS", "SCSS", "Jupyter Notebook", "Makefile", "Dockerfile", "Shell", "Batchfile",
+                     "PowerShell", "ShaderLab", "GLSL", "HLSL"}
 MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 
 Q_MAIN = """query($after:String){viewer{id
 contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}
 repositories(ownerAffiliations:[OWNER,COLLABORATOR,ORGANIZATION_MEMBER],isFork:false,first:100,after:$after){
-pageInfo{hasNextPage endCursor}nodes{languages(first:10){edges{size node{name}}}}}}}"""
+pageInfo{hasNextPage endCursor}nodes{nameWithOwner languages(first:10){edges{size node{name}}}}}}}"""
 Q_REPO = """query($owner:String!,$name:String!,$since:GitTimestamp!,$id:ID!){repository(owner:$owner,name:$name){
-pushedAt primaryLanguage{name}defaultBranchRef{target{... on Commit{history(since:$since,author:{id:$id}){totalCount}}}}}}"""
+pushedAt primaryLanguage{name}languages(first:10){edges{size node{name}}}defaultBranchRef{target{... on Commit{history(since:$since,author:{id:$id}){totalCount}}}}}}"""
 
 
 def _gql(token, query, variables):
@@ -40,7 +45,11 @@ def _gql(token, query, variables):
 
 def fetch(token, now):
     since = (now - timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    cal, langs, after, uid = [], {}, None, None
+    def add_langs(edges):
+        for e in edges:
+            langs[e["node"]["name"]] = langs.get(e["node"]["name"], 0) + e["size"]
+
+    cal, langs, after, uid, seen = [], {}, None, None, set()
     while True:
         res = _gql(token, Q_MAIN, {"after": after})
         if res.get("errors") or not res.get("data"):
@@ -51,10 +60,10 @@ def fetch(token, now):
             for w in v["contributionsCollection"]["contributionCalendar"]["weeks"]:
                 cal += [{"date": d["date"], "count": d["contributionCount"]} for d in w["contributionDays"]]
         for n in v["repositories"]["nodes"]:
-            for e in n["languages"]["edges"]:
-                langs[e["node"]["name"]] = langs.get(e["node"]["name"], 0) + e["size"]
+            seen.add(n["nameWithOwner"].lower())
+            add_langs(n["languages"]["edges"])
         pi = v["repositories"]["pageInfo"]
-        if not pi["hasNextPage"]:
+        if not pi["hasNextPage"] or not pi["endCursor"]:
             break
         after = pi["endCursor"]
     repos = {}
@@ -66,6 +75,9 @@ def fetch(token, now):
             if res.get("errors") or not r:
                 repos[full] = None
                 continue
+            if full.lower() not in seen:
+                seen.add(full.lower())
+                add_langs((r.get("languages") or {}).get("edges") or [])
             tgt = (r.get("defaultBranchRef") or {}).get("target") or {}
             repos[full] = {"commits": (tgt.get("history") or {}).get("totalCount", 0),
                            "pushed_at": r["pushedAt"],
@@ -93,8 +105,9 @@ def derive(raw, today):
         y, m = divmod(today.year * 12 + today.month - 1 - k, 12)
         months.append({"label": MONTHS[m], "count": sum(
             counts.get(d.isoformat(), 0) for d in days if (d.year, d.month) == (y, m + 1))})
-    total_b = sum(raw["languages"].values()) or 1
-    top = sorted(raw["languages"].items(), key=lambda kv: -kv[1])[:6]
+    kept = {n: b for n, b in raw["languages"].items() if n not in IGNORED_LANGUAGES}
+    total_b = sum(kept.values()) or 1
+    top = sorted(kept.items(), key=lambda kv: -kv[1])[:6]
     projects = {}
     for key, names in PROJECT_REPOS.items():
         rs = [raw["repos"].get(n) for n in names]
@@ -110,3 +123,123 @@ def derive(raw, today):
             "active_days": sum(1 for c in series if c), "days": 365, "months": months,
             "languages": [{"name": n, "pct": round(b * 100 / total_b, 1)} for n, b in top],
             "projects": projects}
+
+
+# ---- rendering ----
+W = 880
+
+
+def _ember(pal, n):
+    """n colours from accent to faint (hex interpolation)."""
+    a, b = (tuple(int(pal[k][i:i + 2], 16) for i in (1, 3, 5)) for k in ("accent", "faint"))
+    return ["#%02x%02x%02x" % tuple(round(x + (y - x) * i / max(n - 1, 1)) for x, y in zip(a, b)) for i in range(n)]
+
+
+def _banner(stats, pal):
+    eyebrow, name = "ENGENHEIRO DE SOFTWARE & IA · BRASÍLIA", "Lucas Alves Vilela"
+    line = f"Painel de atividade · atualizado em {stats['updated']}"
+    body = (f'<defs><radialGradient id="g" cx="0%" cy="0%" r="80%"><stop offset="0" stop-color="{pal["accent"]}" stop-opacity="{pal["glow"]}"/>'
+            f'<stop offset="1" stop-color="{pal["accent"]}" stop-opacity="0"/></radialGradient></defs>'
+            f'<rect width="{W}" height="200" rx="12" fill="url(#g)"/>'
+            + ba._t(32, 66, eyebrow, "Inter", 11, pal["accent"], 500, ' letter-spacing="0.16em"')
+            + ba._t(32, 118, name, "Fraunces", 48, pal["ink"])
+            + f'<rect x="32" y="138" width="36" height="2" rx="1" fill="{pal["accent"]}"/>'
+            + ba._t(32, 166, line, "Inter", 14, pal["dim"]))
+    return ba.card_svg(W, 200, body, eyebrow + name + line, pal)
+
+
+def _kpi(value, label, pal):
+    w = 214  # 4 cards + 3 gaps of 8px = 880
+    body = (ba._t(16, 48, value, "Fraunces", 30, pal["accent_strong"])
+            + ba._t(16, 72, label, "Inter", 12, pal["ink"], 500))
+    return ba.card_svg(w, 96, body, value + label, pal)
+
+
+def _months(months, pal):
+    top = max(m["count"] for m in months) or 1
+    slot, bw, base, maxh = (W - 48) / 12, 36, 140, 84
+    body = ba._t(24, 28, "CONTRIBUIÇÕES POR MÊS", "Inter", 9.5, pal["faint"], 500, ' letter-spacing="0.16em"')
+    txt = "CONTRIBUIÇÕES POR MÊS"
+    for i, m in enumerate(months):
+        dim = "" if m["count"] else ' fill-opacity=".35"'
+        cx, h = 24 + slot * i + slot / 2, max(2, round(m["count"] * maxh / top))
+        body += (f'<rect x="{cx - bw / 2:.1f}" y="{base - h}" width="{bw}" height="{h}" rx="4" fill="{pal["accent"]}"'
+                 f'{dim}/>'
+                 + ba._t(f"{cx:.1f}", base - h - 7, str(m["count"]), "Inter", 11, pal["ink"], 500, ' text-anchor="middle"')
+                 + ba._t(f"{cx:.1f}", base + 20, m["label"], "Inter", 11, pal["faint"], 400, ' text-anchor="middle"'))
+        txt += str(m["count"]) + m["label"]
+    return ba.card_svg(W, 170, body, txt, pal)
+
+
+def _languages(langs, pal):
+    cols = _ember(pal, len(langs))
+    shown = sum(l["pct"] for l in langs) or 1
+    x0, bw = 24, W - 48
+    body = ba._t(24, 28, "LINGUAGENS MAIS USADAS", "Inter", 9.5, pal["faint"], 500, ' letter-spacing="0.16em"')
+    body += f'<clipPath id="c"><rect x="{x0}" y="42" width="{bw}" height="14" rx="7"/></clipPath><g clip-path="url(#c)">'
+    x, txt = x0, "LINGUAGENS MAIS USADAS"
+    for l, c in zip(langs, cols):
+        w = bw * l["pct"] / shown
+        body += f'<rect x="{x:.2f}" y="42" width="{w + .5:.2f}" height="14" fill="{c}"/>'
+        x += w
+    body += "</g>"
+    for i, (l, c) in enumerate(zip(langs, cols)):
+        lx, ly = 24 + (i % 3) * 280, 90 + (i // 3) * 26
+        label = f"{l['name']} {l['pct']:g}%".replace(".", ",")
+        body += f'<circle cx="{lx + 5}" cy="{ly - 4}" r="5" fill="{c}"/>' + ba._t(lx + 18, ly, label, "Inter", 12.5, pal["ink"])
+        txt += label
+    return ba.card_svg(W, 90 + 26 * ((len(langs) - 1) // 3) + 24, body, txt, pal)
+
+
+def _project_metric(p, live):
+    return f"{live['commits']} commits em 12 meses · ativo em {live['last']}" if live else p["metric"]
+
+
+def render(stats, out_dir):
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for suffix, pal in (("", ba.DARK), ("-light", ba.LIGHT)):
+        jobs = [("banner", _banner(stats, pal))]
+        jobs += [(f"heading-{n}", ba.heading_svg(t, pal)) for n, t in (
+            ("atividade", "Atividade"), ("ritmo", "Ritmo"), ("linguagens", "Linguagens"), ("projetos", "Projetos"))]
+        jobs += [(f"kpi-{n}", _kpi(v, l, pal)) for n, v, l in (
+            ("total", str(stats["total"]), "contribuições em 12 meses"),
+            ("streak", str(stats["current_streak"]), "dias de sequência atual"),
+            ("longest", str(stats["longest_streak"]), "dias na maior sequência"),
+            ("active", f"{stats['active_days']}/{stats['days']}", "dias ativos no ano"))]
+        jobs += [("months", _months(stats["months"], pal)), ("languages", _languages(stats["languages"], pal))]
+        for p in ba.CONTENT["projects"]:
+            args = [p[f] for f in ("kicker", "name", "desc", "metric", "stack", "cta", "large")]
+            args[3] = _project_metric(p, stats["projects"].get(p["key"]))
+            jobs.append((p["file"], ba.project_svg(*args, pal)))
+        for name, svg in jobs:
+            f = out_dir / f"{name}{suffix}.svg"
+            f.write_text(svg, encoding="utf-8")
+            paths.append(f)
+    return paths
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=str(ba.ROOT / "assets" / "b"))
+    out = Path(ap.parse_args(argv).out)
+    now = datetime.now(timezone.utc)
+    today = now.astimezone(TZ).date()
+    stats = derive(fetch(os.environ["GH_TOKEN"], now), today)
+    stats["updated"] = today.strftime("%d/%m/%Y")
+    f = out / "stats.json"
+    if f.exists():
+        old = json.loads(f.read_text(encoding="utf-8"))
+        if {k: v for k, v in old.items() if k != "updated"} == {k: v for k, v in stats.items() if k != "updated"}:
+            print("unchanged")
+            return 0
+    out.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(stats, sort_keys=True, indent=2, ensure_ascii=False), encoding="utf-8")
+    for p in render(stats, out):
+        print(p)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

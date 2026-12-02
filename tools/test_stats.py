@@ -1,4 +1,4 @@
-import copy, json, unittest, urllib.request
+import copy, json, re, tempfile, unittest, urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
 from unittest import mock
@@ -41,11 +41,10 @@ class DeriveTests(unittest.TestCase):
                          ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"])
         self.assertEqual([x["count"] for x in m], [6, 0, 10, 0, 0, 10, 0, 0, 0, 0, 2, 1])
 
-    def test_languages_top6_pct(self):
+    def test_languages_top6_pct_ignores_markup_and_shell(self):
         self.assertEqual(self.d["languages"], [
-            {"name": "Python", "pct": 60.0}, {"name": "TypeScript", "pct": 30.0},
-            {"name": "PHP", "pct": 5.0}, {"name": "Vue", "pct": 2.0},
-            {"name": "CSS", "pct": 1.0}, {"name": "HTML", "pct": 0.8}])
+            {"name": "Python", "pct": 61.5}, {"name": "TypeScript", "pct": 30.8},
+            {"name": "PHP", "pct": 5.1}, {"name": "Vue", "pct": 2.1}, {"name": "Go", "pct": 0.5}])
 
     def test_project_fallback_none(self):
         raw = copy.deepcopy(RAW)
@@ -70,7 +69,9 @@ class FetchTests(unittest.TestCase):
                 "contributionsCollection": {"contributionCalendar": {"weeks": [
                     {"contributionDays": [day("2026-12-01", 2), day("2026-12-02", 0)]}]}},
                 "repositories": {"pageInfo": {"hasNextPage": has_next, "endCursor": cursor},
-                    "nodes": [{"languages": {"edges": [{"size": size, "node": {"name": "Python"}}]}}]}}}}
+                    "nodes": [{"nameWithOwner": "Lucas-AV/ticketz", "languages": {"edges": [{"size": size, "node": {"name": "Python"}}]}}]}}}}
+
+        after_seen = []
 
         def fake(req, timeout=None):
             body = json.loads(req.data)
@@ -82,19 +83,108 @@ class FetchTests(unittest.TestCase):
                     self.assertEqual(v["since"], "2025-12-02T12:00:00Z")
                     return FakeResp({"data": {"repository": {"pushedAt": "2026-11-20T10:00:00Z",
                         "primaryLanguage": {"name": "Java"},
+                        "languages": {"edges": [{"size": 99, "node": {"name": "Java"}}]},
                         "defaultBranchRef": {"target": {"history": {"totalCount": 7}}}}}})
+                if v["name"] == "PackTrack":  # not in the viewer listing: its languages are added once
+                    return FakeResp({"data": {"repository": {"pushedAt": "2026-11-01T10:00:00Z",
+                        "primaryLanguage": None, "defaultBranchRef": None,
+                        "languages": {"edges": [{"size": 7, "node": {"name": "Go"}}]}}}})
                 return FakeResp({"data": {"repository": None}, "errors": [{"message": "not found"}]})
-            return FakeResp(main(True, "c1", 10) if v["after"] is None else main(False, None, 5))
+            if v["after"] is None:
+                return FakeResp(main(True, "c1", 10))
+            after_seen.append(v["after"])
+            return FakeResp(main(False, None, 5))
 
         now = datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc)
         with mock.patch.object(urllib.request, "urlopen", fake):
             raw = bs.fetch("tok", now)
         self.assertEqual(raw["calendar"], [{"date": "2026-12-01", "count": 2}, {"date": "2026-12-02", "count": 0}])
-        self.assertEqual(raw["languages"], {"Python": 15})
+        self.assertEqual(after_seen, ["c1"])
+        # ticketz is in the listing (its 99 Java bytes not double counted); PackTrack is not (Go added)
+        self.assertEqual(raw["languages"], {"Python": 15, "Go": 7})
         self.assertEqual(raw["repos"]["Lucas-AV/ticketz"],
                          {"commits": 7, "pushed_at": "2026-11-20T10:00:00Z", "language": "Java"})
         self.assertIsNone(raw["repos"]["Lucas-AV/ConfereAI"])
         self.assertEqual(len(raw["repos"]), 8)
+
+
+NAMES = (["banner", "months", "languages"] + [f"heading-{n}" for n in ("atividade", "ritmo", "linguagens", "projetos")]
+         + [f"kpi-{n}" for n in ("total", "streak", "longest", "active")]
+         + [f"project-{k}" for k in ("ticketz", "confereai", "carristas", "packtrack", "nova", "runic", "syntonia")])
+
+
+class RenderTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        d = bs.derive(RAW, TODAY)
+        d["updated"] = "02/12/2026"
+        d["projects"]["ticketz"] = {"commits": 37, "last": "28/11", "language": "Java"}
+        cls.out = Path(cls.tmp.name)
+        bs.render(d, cls.out)
+
+    @classmethod
+    def tearDownClass(cls): cls.tmp.cleanup()
+
+    def svg(self, name): return (self.out / f"{name}.svg").read_text(encoding="utf-8")
+
+    def test_render_writes_dark_and_light_pairs(self):
+        for n in NAMES:
+            for suffix in ("", "-light"):
+                self.assertTrue((self.out / f"{n}{suffix}.svg").exists(), n + suffix)
+
+    def test_light_has_no_dark_colours(self):
+        for n in NAMES:
+            svg = self.svg(n + "-light").lower()
+            for c in ("#161b22", "#e6edf3", "#ffcf94"):
+                self.assertNotIn(c, svg, n)
+
+    def test_no_external_urls(self):
+        for n in NAMES:
+            urls = re.findall(r"https?://[^\"'\s)]+", self.svg(n))
+            self.assertEqual(urls, ["http://www.w3.org/2000/svg"], n)
+
+    def test_banner_and_kpi_text(self):
+        b = self.svg("banner")
+        for t in ("ENGENHEIRO DE SOFTWARE &amp; IA · BRASÍLIA", "Lucas Alves Vilela", "atualizado em 02/12/2026"):
+            self.assertIn(t, b)
+        self.assertIn("11/365", self.svg("kpi-active"))
+
+    def test_months_has_no_sum(self):
+        m = self.svg("months")
+        self.assertEqual(len(re.findall("<rect", m)), 1 + 12)  # card + bars
+
+    def test_project_card_live_metric(self):
+        self.assertIn("37 commits em 12 meses · ativo em 28/11", self.svg("project-ticketz"))
+
+    def test_project_card_fallback_static_metric(self):
+        self.assertIn("~975 testes · LLM local", self.svg("project-confereai"))
+
+
+class MainTests(unittest.TestCase):
+    def run_main(self, out, raw=RAW):
+        with mock.patch.object(bs, "fetch", lambda t, n: raw),                 mock.patch.dict("os.environ", {"GH_TOKEN": "x"}),                 mock.patch.object(bs, "render", return_value=[]) as r:
+            return bs.main(["--out", str(out)]), r
+
+    def test_main_skips_when_unchanged(self):
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t)
+            today = datetime.now(timezone.utc).astimezone(bs.TZ).date()
+            d = bs.derive(RAW, today)
+            (out / "stats.json").write_text(json.dumps({**d, "updated": "01/01/2000"}))
+            rc, r = self.run_main(out)
+            self.assertEqual(rc, 0)
+            r.assert_not_called()
+            self.assertIn("2000", (out / "stats.json").read_text())
+
+    def test_main_writes_when_changed(self):
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t)
+            (out / "stats.json").write_text(json.dumps({"total": -1}))
+            rc, r = self.run_main(out)
+            self.assertEqual(rc, 0)
+            r.assert_called_once()
+            self.assertNotEqual(json.loads((out / "stats.json").read_text())["total"], -1)
 
 
 if __name__ == "__main__":
