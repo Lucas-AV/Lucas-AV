@@ -14,7 +14,7 @@ FONTS = ROOT / "tools" / "fonts"
 DESC_WRAP = 40  # brief said 44, but 44 chars of Inter 11.5px overflow the 280px card
 PAPER, CARD, BORDER, INK = "#0e0d0b", "#14110e", "#2f241b", "#f4f0e6"
 EMBER = "#ffb066"
-DIM, FAINT, EMBER_LIGHT, RESIDENCY ="#a8a29a", "#8a847c", "#ffcf94", "#b9a3d9"
+DIM, FAINT, EMBER_LIGHT, RESIDENCY = "#a8a29a", "#8a847c", "#ffcf94", "#b9a3d9"
 
 CONTENT = {
     "pills": [
@@ -164,7 +164,7 @@ def _t(x, y, txt, fam, size, fill, weight=400, extra=""):
 
 
 def project_svg(kicker, name, desc, metric, stack, cta, large):
-    w, h = (420, 230) if large else (280, 200)
+    w, h = (420, 200) if large else (280, 200)
     lines = wrap(desc, 52 if large else 34)
     y0 = 90 if large else 84
     body = _t(16, 26, kicker, "Inter", 9.5, RESIDENCY if kicker.startswith("RESIDÊNCIA") else FAINT, 500, ' letter-spacing="0.16em"')
@@ -221,8 +221,9 @@ def heading_svg(text):
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="840" height="44" viewBox="0 0 840 44">'
         f"<style>{font_css(text, ['Fraunces'])}</style>"
-        + _t(0, 27, text, "Fraunces", 22, INK)
-        + f'<rect x="0" y="36" width="36" height="2" rx="1" fill="{EMBER}"/></svg>'
+        f'<rect width="840" height="44" rx="12" fill="{PAPER}"/>'
+        + _t(16, 27, text, "Fraunces", 22, INK)
+        + f'<rect x="16" y="36" width="36" height="2" rx="1" fill="{EMBER}"/></svg>'
     )
 
 

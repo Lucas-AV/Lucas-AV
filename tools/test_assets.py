@@ -53,6 +53,8 @@ class AssetTests(unittest.TestCase):
         for p in self.paths:
             if p.stem.startswith(("kpi-", "project-")) or p.stem in ("timeline", "stack"):
                 self.assertIn('fill="#14110e"', p.read_text(encoding="utf-8").split("<rect", 2)[1])
+            elif p.stem == "cta" or p.stem.startswith("heading-"):
+                self.assertIn('fill="#0e0d0b"', p.read_text(encoding="utf-8").split("<rect", 2)[1])
 
     def test_subset_covers_all_glyphs(self):
         text = json.dumps(CONTENT, ensure_ascii=False)
