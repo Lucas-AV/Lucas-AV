@@ -33,9 +33,7 @@ class AssetTests(unittest.TestCase):
         for stem, pal in (("pill-portfolio", DARK), ("pill-portfolio-light", LIGHT)):
             svg = next(p for p in self.paths if p.stem == stem).read_text(encoding="utf-8")
             self.assertIn(f'fill="{pal["pill_fill"]}"', svg.split("<rect", 2)[1])
-        self.assertEqual(svg.count("data:font/woff"), 1)
-        svg = next(p for p in self.paths if p.stem == "pill-portfolio").read_text(encoding="utf-8")
-        self.assertEqual(svg.count("data:font/woff"), 1)
+            self.assertEqual(svg.count("data:font/woff"), 1)
 
     def test_build_writes_all_a_assets(self):
         self.assertTrue(WANT_A2 <= {p.stem for p in self.paths})
@@ -151,6 +149,15 @@ class HeroTests(unittest.TestCase):
             last = gray()
         self.assertLess(ImageStat.Stat(ImageChops.difference(first, last)).mean[0], 6.0)
 
+    def test_hero_background_is_github_dark(self):
+        from PIL import Image
+        with Image.open(ROOT / "assets" / "a" / "hero.webp") as im:
+            im.seek(0)
+            rgb = im.convert("RGB")
+        for xy in ((4, 4), (1755, 555)):
+            for got, want in zip(rgb.getpixel(xy), (13, 17, 23)):
+                self.assertLessEqual(abs(got - want), 4, xy)
+
 
 class ReadmeTests(unittest.TestCase):
     def _readme(self):
@@ -164,6 +171,20 @@ class ReadmeTests(unittest.TestCase):
         self.assertGreaterEqual(len(srcs), 20)
         for s in srcs:
             self.assertTrue((ROOT / s).exists(), s)
+
+    def test_readme_pictures_have_light_sources(self):
+        t = self._readme().decode("utf-8")
+        for m in re.finditer(r'<img src="assets/a/([\w-]+)\.svg"', t):
+            name = m.group(1)
+            want = f'<picture>\n<source media="(prefers-color-scheme: light)" srcset="assets/a/{name}-light.svg">\n{m.group(0)}'
+            self.assertIn(want, t, name)
+            self.assertTrue((ROOT / "assets" / "a" / f"{name}-light.svg").exists(), name)
+
+    def test_readme_has_about_card_not_paragraph(self):
+        t = self._readme().decode("utf-8")
+        self.assertIn("assets/a/about.svg", t)
+        self.assertNotIn("Construo sistemas web</p>", t)
+        self.assertEqual(t.count("Construo sistemas web"), 1)  # only the about card's alt
 
     def test_readme_no_authorship_percent(self):
         t = self._readme().decode("utf-8")
