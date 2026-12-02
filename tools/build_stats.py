@@ -23,7 +23,7 @@ PROJECT_REPOS = {
     "syntonia": ("Lucas-AV/SyntonIA",),
 }
 IGNORED_LANGUAGES = {"HTML", "CSS", "SCSS", "Jupyter Notebook", "Makefile", "Dockerfile", "Shell", "Batchfile",
-                     "PowerShell", "ShaderLab", "GLSL", "HLSL"}
+                     "PowerShell", "ShaderLab", "GLSL", "HLSL", "Blade"}
 MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 
 Q_MAIN = """query{viewer{id
@@ -123,9 +123,9 @@ def fmt_int(n):
 
 
 def _ember(pal, n):
-    """n colours from accent to faint (hex interpolation)."""
+    """n colours from accent towards faint, stopping short of it (faint is reserved for Outras)."""
     a, b = (tuple(int(pal[k][i:i + 2], 16) for i in (1, 3, 5)) for k in ("accent", "faint"))
-    return ["#%02x%02x%02x" % tuple(round(x + (y - x) * i / max(n - 1, 1)) for x, y in zip(a, b)) for i in range(n)]
+    return ["#%02x%02x%02x" % tuple(round(x + (y - x) * i / n) for x, y in zip(a, b)) for i in range(n)]
 
 
 def _banner(stats, pal):
@@ -166,7 +166,7 @@ def _months(months, pal):
 
 def _languages(langs, pal):
     named = [l for l in langs if l["name"] != "Outras"]
-    cols = _ember(pal, len(named)) + [pal["border"]] * (len(langs) - len(named))
+    cols = _ember(pal, len(named)) + [pal["faint"]] * (len(langs) - len(named))
     shown = sum(l["pct"] for l in langs) or 1
     x0, bw = 24, W - 48
     body = ba._t(24, 28, "LINGUAGENS NOS PROJETOS EM DESTAQUE", "Inter", 9.5, pal["faint"], 500, ' letter-spacing="0.16em"')
@@ -227,6 +227,8 @@ def main(argv=None):
         try:
             old = json.loads(f.read_text(encoding="utf-8"))
         except ValueError:  # corrupt file: regenerate
+            old = {}
+        if not isinstance(old, dict):
             old = {}
         if {k: v for k, v in old.items() if k != "updated"} == {k: v for k, v in stats.items() if k != "updated"}:
             print("unchanged")

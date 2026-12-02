@@ -48,10 +48,11 @@ class DeriveTests(unittest.TestCase):
 
     def test_languages_outras_closes_to_100_and_ignored_dropped(self):
         raw = copy.deepcopy(RAW)
-        raw["languages"] = {f"L{i}": 100 - i for i in range(8)} | {"HTML": 5000}
+        raw["languages"] = {f"L{i}": 100 - i for i in range(8)} | {"HTML": 5000, "Blade": 5000}
         langs = bs.derive(raw, TODAY)["languages"]
         self.assertEqual([l["name"] for l in langs], [f"L{i}" for i in range(6)] + ["Outras"])
         self.assertNotIn("HTML", [l["name"] for l in langs])
+        self.assertNotIn("Blade", [l["name"] for l in langs])
         self.assertAlmostEqual(sum(l["pct"] for l in langs), 100, delta=0.2)
 
     def test_project_fallback_none(self):
@@ -153,6 +154,13 @@ class RenderTests(unittest.TestCase):
         for n, t in (("atividade", "Atividade"), ("ritmo", "Ritmo mensal"), ("linguagens", "Linguagens"), ("projetos", "Projetos")):
             self.assertIn(f">{t}</text>", self.svg(f"heading-{n}"))
 
+    def test_ember_ramp_never_reaches_faint(self):
+        for pal in (bs.ba.DARK, bs.ba.LIGHT):
+            for n in (1, 3, 6):
+                ramp = bs._ember(pal, n)
+                self.assertEqual(len(set(ramp)), n)
+                self.assertNotIn(pal["faint"], ramp)
+
     def test_languages_one_decimal_comma_and_outras(self):
         l = self.svg("languages")
         self.assertIn("Python 61,5%", l)
@@ -199,6 +207,15 @@ class MainTests(unittest.TestCase):
             rc, r = self.run_main(out)
             self.assertEqual(rc, 0)
             r.assert_called_once()
+
+    def test_main_rerenders_on_non_dict_stats_json(self):
+        for body in ("[]", "null", "5"):
+            with tempfile.TemporaryDirectory() as t:
+                out = Path(t)
+                (out / "stats.json").write_text(body)
+                rc, r = self.run_main(out)
+                self.assertEqual(rc, 0)
+                r.assert_called_once()
 
     def test_main_writes_when_changed(self):
         with tempfile.TemporaryDirectory() as t:
