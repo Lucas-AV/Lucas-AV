@@ -1,12 +1,12 @@
 import base64, io, json, re, tempfile, unittest
 from pathlib import Path
 from fontTools.ttLib import TTFont
-from tools.build_assets import CONTENT, DESC_WRAP, ROOT, build, font_css, kpi_svg, wrap
+from tools.build_assets import CONTENT, DARK, DESC_WRAP, LIGHT, ROOT, build, font_css, kpi_svg, wrap
 
 WANT = {"pill-portfolio", "pill-cv", "pill-linkedin", "pill-email",
         "kpi-carristas-tasks", "kpi-confereai", "kpi-carristas-api"}
 WANT_A2 = {f"project-{k}" for k in ("ticketz", "confereai", "carristas", "packtrack", "nova", "runic", "syntonia")} | {
-    "timeline", "stack", "cta", "heading-projetos", "heading-trajetoria", "heading-stack"}
+    "timeline", "stack", "cta", "about", "heading-projetos", "heading-trajetoria", "heading-stack"}
 
 
 def cmaps(css):
@@ -30,8 +30,11 @@ class AssetTests(unittest.TestCase):
         self.assertTrue(WANT <= {p.stem for p in self.paths})
 
     def test_primary_pill_is_ember(self):
+        for stem, pal in (("pill-portfolio", DARK), ("pill-portfolio-light", LIGHT)):
+            svg = next(p for p in self.paths if p.stem == stem).read_text(encoding="utf-8")
+            self.assertIn(f'fill="{pal["pill_fill"]}"', svg.split("<rect", 2)[1])
+        self.assertEqual(svg.count("data:font/woff"), 1)
         svg = next(p for p in self.paths if p.stem == "pill-portfolio").read_text(encoding="utf-8")
-        self.assertIn('fill="#ffb066"', svg.split("<rect", 2)[1])
         self.assertEqual(svg.count("data:font/woff"), 1)
 
     def test_build_writes_all_a_assets(self):
@@ -54,12 +57,51 @@ class AssetTests(unittest.TestCase):
             self.assertEqual(re.findall(r"http\S*", s.replace("http://www.w3.org/2000/svg", "")), [], p.name)
             self.assertIn("data:font/woff;base64,", s)
 
+    def _first_rect(self, p):
+        return p.read_text(encoding="utf-8").split("<rect", 2)[1]
+
     def test_card_has_own_background(self):
         for p in self.paths:
-            if p.stem.startswith(("kpi-", "project-")) or p.stem in ("timeline", "stack"):
-                self.assertIn('fill="#14110e"', p.read_text(encoding="utf-8").split("<rect", 2)[1])
-            elif p.stem == "cta" or p.stem.startswith("heading-"):
-                self.assertIn('fill="#0e0d0b"', p.read_text(encoding="utf-8").split("<rect", 2)[1])
+            pal = LIGHT if p.stem.endswith("-light") else DARK
+            base = p.stem.removesuffix("-light")
+            if base.startswith(("kpi-", "project-")) or base in ("timeline", "stack", "about", "cta"):
+                self.assertIn(f'fill="{pal["card"]}"', self._first_rect(p), p.name)
+            elif base.startswith("heading-"):
+                self.assertIn(f'fill="{pal["page"]}"', self._first_rect(p), p.name)
+
+    def test_every_asset_has_light_variant(self):
+        names = {p.name for p in self.paths}
+        dark = {n for n in names if not n.endswith("-light.svg")}
+        self.assertTrue(dark)
+        for n in dark:
+            self.assertIn(n.replace(".svg", "-light.svg"), names)
+
+    def test_light_variants_use_light_palette(self):
+        for p in self.paths:
+            if p.stem.endswith("-light"):
+                s = p.read_text(encoding="utf-8")
+                self.assertTrue("#f6f8fa" in s or "#ffffff" in s, p.name)
+                for bad in ("#161b22", "#e6edf3", "#ffcf94"):
+                    self.assertNotIn(bad, s, p.name)
+
+    def test_dark_variants_use_github_dark(self):
+        self.assertEqual((DARK["card"], DARK["page"]), ("#161b22", "#0d1117"))
+        for p in self.paths:
+            if p.stem in ("kpi-confereai", "timeline", "about"):
+                self.assertIn('fill="#161b22"', self._first_rect(p))
+            elif p.stem.startswith("heading-") and not p.stem.endswith("-light"):
+                self.assertIn('fill="#0d1117"', self._first_rect(p))
+
+    def test_about_card_copy(self):
+        copy = CONTENT["about"]
+        self.assertTrue(copy.startswith("Construo sistemas web") and copy.endswith("Inglês avançado (C1)."))
+        for stem in ("about", "about-light"):
+            svg = next(p for p in self.paths if p.stem == stem).read_text(encoding="utf-8")
+            self.assertIn('text-anchor="middle"', svg)
+            self.assertIn('width="840"', svg)
+            texts = re.findall(r"<text[^>]*>([^<]*)</text>", svg)
+            self.assertGreaterEqual(len(texts), 2)
+            self.assertEqual(" ".join(texts).replace("&amp;", "&"), copy)
 
     def test_subset_covers_all_glyphs(self):
         text = json.dumps(CONTENT, ensure_ascii=False)
@@ -78,7 +120,7 @@ class AssetTests(unittest.TestCase):
             lines = wrap(k["desc"], DESC_WRAP)
             self.assertTrue(all(len(l) <= DESC_WRAP for l in lines))
             self.assertEqual(" ".join(lines), k["desc"])
-            svg = kpi_svg(k["source"], k["value"], k["label"], k["desc"], k["residency"])
+            svg = kpi_svg(k["source"], k["value"], k["label"], k["desc"], k["residency"], DARK)
             for l in lines:
                 self.assertIn(l, svg)
 
