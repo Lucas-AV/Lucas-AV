@@ -46,6 +46,14 @@ class DeriveTests(unittest.TestCase):
             {"name": "Python", "pct": 61.5}, {"name": "TypeScript", "pct": 30.8},
             {"name": "PHP", "pct": 5.1}, {"name": "Vue", "pct": 2.1}, {"name": "Go", "pct": 0.5}])
 
+    def test_languages_outras_closes_to_100_and_ignored_dropped(self):
+        raw = copy.deepcopy(RAW)
+        raw["languages"] = {f"L{i}": 100 - i for i in range(8)} | {"HTML": 5000}
+        langs = bs.derive(raw, TODAY)["languages"]
+        self.assertEqual([l["name"] for l in langs], [f"L{i}" for i in range(6)] + ["Outras"])
+        self.assertNotIn("HTML", [l["name"] for l in langs])
+        self.assertAlmostEqual(sum(l["pct"] for l in langs), 100, delta=0.2)
+
     def test_project_fallback_none(self):
         raw = copy.deepcopy(RAW)
         raw["repos"] = {"Lucas-AV/ConfereAI": None}
@@ -64,44 +72,35 @@ class FetchTests(unittest.TestCase):
     def test_fetch_builds_query_without_network(self):
         def day(d, c): return {"date": d, "contributionCount": c}
 
-        def main(has_next, cursor, size):
-            return {"data": {"viewer": {"id": "U1",
-                "contributionsCollection": {"contributionCalendar": {"weeks": [
-                    {"contributionDays": [day("2026-12-01", 2), day("2026-12-02", 0)]}]}},
-                "repositories": {"pageInfo": {"hasNextPage": has_next, "endCursor": cursor},
-                    "nodes": [{"nameWithOwner": "Lucas-AV/ticketz", "languages": {"edges": [{"size": size, "node": {"name": "Python"}}]}}]}}}}
-
-        after_seen = []
+        def edges(*pairs): return {"edges": [{"size": z, "node": {"name": n}} for n, z in pairs]}
 
         def fake(req, timeout=None):
             body = json.loads(req.data)
             self.assertEqual(req.get_header("Authorization"), "bearer tok")
             v = body["variables"]
-            if "owner" in v:
-                if v["name"] == "ticketz":
-                    self.assertEqual(v["id"], "U1")
-                    self.assertEqual(v["since"], "2025-12-02T12:00:00Z")
-                    return FakeResp({"data": {"repository": {"pushedAt": "2026-11-20T10:00:00Z",
-                        "primaryLanguage": {"name": "Java"},
-                        "languages": {"edges": [{"size": 99, "node": {"name": "Java"}}]},
-                        "defaultBranchRef": {"target": {"history": {"totalCount": 7}}}}}})
-                if v["name"] == "PackTrack":  # not in the viewer listing: its languages are added once
-                    return FakeResp({"data": {"repository": {"pushedAt": "2026-11-01T10:00:00Z",
-                        "primaryLanguage": None, "defaultBranchRef": None,
-                        "languages": {"edges": [{"size": 7, "node": {"name": "Go"}}]}}}})
-                return FakeResp({"data": {"repository": None}, "errors": [{"message": "not found"}]})
-            if v["after"] is None:
-                return FakeResp(main(True, "c1", 10))
-            after_seen.append(v["after"])
-            return FakeResp(main(False, None, 5))
+            if "owner" not in v:
+                self.assertNotIn("repositories", body["query"])
+                return FakeResp({"data": {"viewer": {"id": "U1",
+                    "contributionsCollection": {"contributionCalendar": {"weeks": [
+                        {"contributionDays": [day("2026-12-01", 2), day("2026-12-02", 0)]}]}}}}})
+            self.assertIn("orderBy:{field:SIZE,direction:DESC}", body["query"])
+            if v["name"] == "ticketz":
+                self.assertEqual(v["id"], "U1")
+                self.assertEqual(v["since"], "2025-12-02T12:00:00Z")
+                return FakeResp({"data": {"repository": {"pushedAt": "2026-11-20T10:00:00Z",
+                    "primaryLanguage": {"name": "Java"}, "languages": edges(("Java", 99), ("HTML", 1)),
+                    "defaultBranchRef": {"target": {"history": {"totalCount": 7}}}}}})
+            if v["name"] == "PackTrack":
+                return FakeResp({"data": {"repository": {"pushedAt": "2026-11-01T10:00:00Z",
+                    "primaryLanguage": None, "defaultBranchRef": None,
+                    "languages": edges(("Java", 1), ("Go", 7))}}})
+            return FakeResp({"data": {"repository": None}, "errors": [{"message": "not found"}]})
 
         now = datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc)
         with mock.patch.object(urllib.request, "urlopen", fake):
             raw = bs.fetch("tok", now)
         self.assertEqual(raw["calendar"], [{"date": "2026-12-01", "count": 2}, {"date": "2026-12-02", "count": 0}])
-        self.assertEqual(after_seen, ["c1"])
-        # ticketz is in the listing (its 99 Java bytes not double counted); PackTrack is not (Go added)
-        self.assertEqual(raw["languages"], {"Python": 15, "Go": 7})
+        self.assertEqual(raw["languages"], {"Java": 100, "HTML": 1, "Go": 7})  # only PROJECT_REPOS, summed
         self.assertEqual(raw["repos"]["Lucas-AV/ticketz"],
                          {"commits": 7, "pushed_at": "2026-11-20T10:00:00Z", "language": "Java"})
         self.assertIsNone(raw["repos"]["Lucas-AV/ConfereAI"])
@@ -120,6 +119,7 @@ class RenderTests(unittest.TestCase):
         d = bs.derive(RAW, TODAY)
         d["updated"] = "02/12/2026"
         d["projects"]["ticketz"] = {"commits": 37, "last": "28/11", "language": "Java"}
+        d["projects"]["nova"] = {"commits": 4578, "last": "02/12", "language": "TypeScript"}
         cls.out = Path(cls.tmp.name)
         bs.render(d, cls.out)
 
@@ -144,6 +144,20 @@ class RenderTests(unittest.TestCase):
             urls = re.findall(r"https?://[^\"'\s)]+", self.svg(n))
             self.assertEqual(urls, ["http://www.w3.org/2000/svg"], n)
 
+    def test_fmt_int_ptbr(self):
+        self.assertEqual(bs.fmt_int(23676), "23.676")
+        self.assertEqual(bs.fmt_int(999), "999")
+        self.assertEqual(bs.fmt_int(1234567), "1.234.567")
+
+    def test_headings_have_exact_text(self):
+        for n, t in (("atividade", "Atividade"), ("ritmo", "Ritmo mensal"), ("linguagens", "Linguagens"), ("projetos", "Projetos")):
+            self.assertIn(f">{t}</text>", self.svg(f"heading-{n}"))
+
+    def test_languages_one_decimal_comma_and_outras(self):
+        l = self.svg("languages")
+        self.assertIn("Python 61,5%", l)
+        self.assertIn("LINGUAGENS NOS PROJETOS EM DESTAQUE", l)
+
     def test_banner_and_kpi_text(self):
         b = self.svg("banner")
         for t in ("ENGENHEIRO DE SOFTWARE &amp; IA · BRASÍLIA", "Lucas Alves Vilela", "atualizado em 02/12/2026"):
@@ -156,6 +170,7 @@ class RenderTests(unittest.TestCase):
 
     def test_project_card_live_metric(self):
         self.assertIn("37 commits em 12 meses · ativo em 28/11", self.svg("project-ticketz"))
+        self.assertIn("4.578 commits em 12 meses", self.svg("project-nova"))
 
     def test_project_card_fallback_static_metric(self):
         self.assertIn("~975 testes · LLM local", self.svg("project-confereai"))
@@ -176,6 +191,14 @@ class MainTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             r.assert_not_called()
             self.assertIn("2000", (out / "stats.json").read_text())
+
+    def test_main_rerenders_on_corrupt_stats_json(self):
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t)
+            (out / "stats.json").write_text("{not json")
+            rc, r = self.run_main(out)
+            self.assertEqual(rc, 0)
+            r.assert_called_once()
 
     def test_main_writes_when_changed(self):
         with tempfile.TemporaryDirectory() as t:
