@@ -95,7 +95,7 @@ def _save(font):
     return buf.getvalue()
 
 
-def font_css(text: str, families=("Fraunces", "Inter")) -> str:
+def font_css(text: str, families=("Fraunces", "Inter"), weights=(400, 500)) -> str:
     faces = [
         ("Fraunces", 400, _instance("Fraunces", wght=400, opsz=72, SOFT=0, WONK=0)),
         ("Inter", 400, _instance("Inter", wght=400, opsz=14)),
@@ -104,7 +104,7 @@ def font_css(text: str, families=("Fraunces", "Inter")) -> str:
     return "".join(
         f"@font-face{{font-family:'{fam}';font-weight:{w};src:url(data:font/woff;base64,{_woff_b64(f, text)}) format('woff');}}"
         for fam, w, f in faces
-        if fam in families
+        if fam in families and w in weights
     )
 
 
@@ -131,14 +131,14 @@ def card_svg(width: int, height: int, body: str, text: str) -> str:
 def pill_svg(label: str, primary: bool) -> str:
     # ponytail: width estimated from char count (~7.4px/char at 13px Inter 500); measure glyph advances if it clips
     w, h = round(len(label) * 7.4 + 36), 36
-    fill, stroke, color = (INK, INK, PAPER) if primary else (CARD, BORDER, INK)
+    fill, stroke, color = (EMBER, EMBER, PAPER) if primary else (CARD, BORDER, INK)
     body = (
         f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="{h // 2}" fill="{fill}" stroke="{stroke}"/>'
         f'<text x="{w / 2}" y="22.5" text-anchor="middle" font-family="Inter" font-weight="500" font-size="13" fill="{color}">{escape(label)}</text>'
     )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
-        f"<style>{font_css(label, ['Inter'])}</style>{body}</svg>"
+        f"<style>{font_css(label, ['Inter'], (500,))}</style>{body}</svg>"
     )
 
 

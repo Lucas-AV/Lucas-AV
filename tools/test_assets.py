@@ -29,6 +29,11 @@ class AssetTests(unittest.TestCase):
     def test_build_writes_pills_and_kpis(self):
         self.assertTrue(WANT <= {p.stem for p in self.paths})
 
+    def test_primary_pill_is_ember(self):
+        svg = next(p for p in self.paths if p.stem == "pill-portfolio").read_text(encoding="utf-8")
+        self.assertIn('fill="#ffb066"', svg.split("<rect", 2)[1])
+        self.assertEqual(svg.count("data:font/woff"), 1)
+
     def test_build_writes_all_a_assets(self):
         self.assertTrue(WANT_A2 <= {p.stem for p in self.paths})
 

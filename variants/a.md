@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-<a href="https://lucas-av.github.io"><img src="assets/a/pill-portfolio.svg" height="36" alt="Portfólio ↗"></a>
+<a href="https://lucas-av.github.io"><img src="assets/a/pill-portfolio.svg" height="36" alt="Portfólio"></a>
 <a href="https://lucas-av.github.io/curriculo-lucas-vilela.pdf"><img src="assets/a/pill-cv.svg" height="36" alt="Currículo PDF"></a>
 <a href="https://www.linkedin.com/in/lucasvilela-dev/"><img src="assets/a/pill-linkedin.svg" height="36" alt="LinkedIn"></a>
 <a href="mailto:lucasvilela2014@gmail.com"><img src="assets/a/pill-email.svg" height="36" alt="E-mail"></a>
@@ -16,8 +16,10 @@
 <img src="assets/a/kpi-carristas-api.svg" width="32%" alt="527 endpoints na API do ERP">
 </p>
 
-Construo sistemas web do banco de dados à interface e uso agentes de IA todos os dias (Claude Code, Codex, Antigravity), com skills e servidores MCP próprios.
+<p align="center">
+Construo sistemas web do banco de dados à interface e uso agentes de IA todos os dias (Claude Code, Codex, Antigravity), com skills e servidores MCP próprios.<br>
 Inglês avançado (C1).
+</p>
 
 <p align="center">
 <img src="assets/a/heading-projetos.svg" width="100%" alt="Projetos">
@@ -73,7 +75,7 @@ Inglês avançado (C1).
 </p>
 
 <p align="center">
-<a href="https://lucas-av.github.io"><img src="assets/a/pill-portfolio.svg" height="36" alt="Portfólio ↗"></a>
+<a href="https://lucas-av.github.io"><img src="assets/a/pill-portfolio.svg" height="36" alt="Portfólio"></a>
 <a href="https://www.linkedin.com/in/lucasvilela-dev/"><img src="assets/a/pill-linkedin.svg" height="36" alt="LinkedIn"></a>
 <a href="mailto:lucasvilela2014@gmail.com"><img src="assets/a/pill-email.svg" height="36" alt="E-mail"></a>
 </p>
