@@ -56,7 +56,7 @@ def _save(font):
     return buf.getvalue()
 
 
-def font_css(text: str) -> str:
+def font_css(text: str, families=("Fraunces", "Inter")) -> str:
     faces = [
         ("Fraunces", 400, _instance("Fraunces", wght=400, opsz=72, SOFT=0, WONK=0)),
         ("Inter", 400, _instance("Inter", wght=400, opsz=14)),
@@ -65,6 +65,7 @@ def font_css(text: str) -> str:
     return "".join(
         f"@font-face{{font-family:'{fam}';font-weight:{w};src:url(data:font/woff;base64,{_woff_b64(f, text)}) format('woff');}}"
         for fam, w, f in faces
+        if fam in families
     )
 
 
@@ -98,7 +99,7 @@ def pill_svg(label: str, primary: bool) -> str:
     )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
-        f"<style>{font_css(label)}</style>{body}</svg>"
+        f"<style>{font_css(label, ['Inter'])}</style>{body}</svg>"
     )
 
 
