@@ -3,39 +3,71 @@
 </p>
 
 <p align="center">
-<a href="https://lucas-av.github.io"><img src="assets/a/pill-portfolio.svg" height="36" alt="Portfólio"></a>
-<a href="https://lucas-av.github.io/curriculo-lucas-vilela.pdf"><img src="assets/a/pill-cv.svg" height="36" alt="Currículo PDF"></a>
-<a href="https://www.linkedin.com/in/lucasvilela-dev/"><img src="assets/a/pill-linkedin.svg" height="36" alt="LinkedIn"></a>
-<a href="mailto:lucasvilela2014@gmail.com"><img src="assets/a/pill-email.svg" height="36" alt="E-mail"></a>
+<a href="https://lucas-av.github.io"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/pill-portfolio-light.svg">
+<img src="assets/a/pill-portfolio.svg" height="36" alt="Portfólio"></picture></a>
+<a href="https://lucas-av.github.io/curriculo-lucas-vilela.pdf"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/pill-cv-light.svg">
+<img src="assets/a/pill-cv.svg" height="36" alt="Currículo PDF"></picture></a>
+<a href="https://www.linkedin.com/in/lucasvilela-dev/"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/pill-linkedin-light.svg">
+<img src="assets/a/pill-linkedin.svg" height="36" alt="LinkedIn"></picture></a>
+<a href="mailto:lucasvilela2014@gmail.com"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/pill-email-light.svg">
+<img src="assets/a/pill-email.svg" height="36" alt="E-mail"></picture></a>
 </p>
 
 <!-- 4º destaque: use width="24%" nos quatro -->
 <p align="center">
-<img src="assets/a/kpi-carristas-tasks.svg" width="32%" alt="434 tasks entregues no ERP Carristas">
-<img src="assets/a/kpi-confereai.svg" width="32%" alt="45/48 casos de avaliação do ConfereAI">
-<img src="assets/a/kpi-carristas-api.svg" width="32%" alt="527 endpoints na API do ERP">
+<picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/kpi-carristas-tasks-light.svg">
+<img src="assets/a/kpi-carristas-tasks.svg" width="32%" alt="434 tasks entregues no ERP Carristas"></picture>
+<picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/kpi-confereai-light.svg">
+<img src="assets/a/kpi-confereai.svg" width="32%" alt="45/48 casos de avaliação do ConfereAI"></picture>
+<picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/kpi-carristas-api-light.svg">
+<img src="assets/a/kpi-carristas-api.svg" width="32%" alt="527 endpoints na API do ERP"></picture>
 </p>
 
 <p align="center">
-Construo sistemas web do banco de dados à interface e uso agentes de IA todos os dias (Claude Code, Codex, Antigravity), com skills e servidores MCP próprios.<br>
-Inglês avançado (C1).
+<picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/about-light.svg">
+<img src="assets/a/about.svg" width="100%" alt="Construo sistemas web do banco de dados à interface e uso agentes de IA todos os dias (Claude Code, Codex, Antigravity), com skills e servidores MCP próprios. Inglês avançado (C1).">
+</picture>
 </p>
 
 <p align="center">
-<img src="assets/a/heading-projetos.svg" width="100%" alt="Projetos">
+<picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/heading-projetos-light.svg">
+<img src="assets/a/heading-projetos.svg" width="100%" alt="Projetos"></picture>
 </p>
 
 <p align="center">
-<a href="https://lucas-av.github.io/ticketz/"><img src="assets/a/project-ticketz.svg" width="49%" alt="Ticketz"></a>
-<a href="https://lucas-av.github.io/ConfereAI/"><img src="assets/a/project-confereai.svg" width="49%" alt="ConfereAI"></a>
-<a href="https://lucas-av.github.io"><img src="assets/a/project-carristas.svg" width="49%" alt="Carristas ERP"></a>
-<a href="https://lucas-av.github.io/packtrack/"><img src="assets/a/project-packtrack.svg" width="49%" alt="PackTrack"></a>
+<a href="https://lucas-av.github.io/ticketz/"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/project-ticketz-light.svg">
+<img src="assets/a/project-ticketz.svg" width="49%" alt="Ticketz"></picture></a>
+<a href="https://lucas-av.github.io/ConfereAI/"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/project-confereai-light.svg">
+<img src="assets/a/project-confereai.svg" width="49%" alt="ConfereAI"></picture></a>
+<a href="https://lucas-av.github.io"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/project-carristas-light.svg">
+<img src="assets/a/project-carristas.svg" width="49%" alt="Carristas ERP"></picture></a>
+<a href="https://lucas-av.github.io/packtrack/"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/project-packtrack-light.svg">
+<img src="assets/a/project-packtrack.svg" width="49%" alt="PackTrack"></picture></a>
 </p>
 
 <p align="center">
-<a href="https://lucas-av.github.io"><img src="assets/a/project-nova.svg" width="32%" alt="Nova Workspace"></a>
-<a href="https://lucas-av.github.io"><img src="assets/a/project-runic.svg" width="32%" alt="Runic"></a>
-<a href="https://lucas-av.github.io/SyntonIA/"><img src="assets/a/project-syntonia.svg" width="32%" alt="SyntonIA"></a>
+<a href="https://lucas-av.github.io"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/project-nova-light.svg">
+<img src="assets/a/project-nova.svg" width="32%" alt="Nova Workspace"></picture></a>
+<a href="https://lucas-av.github.io"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/project-runic-light.svg">
+<img src="assets/a/project-runic.svg" width="32%" alt="Runic"></picture></a>
+<a href="https://lucas-av.github.io/SyntonIA/"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/project-syntonia-light.svg">
+<img src="assets/a/project-syntonia.svg" width="32%" alt="SyntonIA"></picture></a>
 </p>
 
 <details>
@@ -54,13 +86,21 @@ Inglês avançado (C1).
 </details>
 
 <p align="center">
-<img src="assets/a/heading-trajetoria.svg" width="100%" alt="Trajetória">
-<img src="assets/a/timeline.svg" width="100%" alt="Trajetória profissional: Residência em IA, Carristas e ANTAQ">
+<picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/heading-trajetoria-light.svg">
+<img src="assets/a/heading-trajetoria.svg" width="100%" alt="Trajetória"></picture>
+<picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/timeline-light.svg">
+<img src="assets/a/timeline.svg" width="100%" alt="Trajetória profissional: Residência em IA, Carristas e ANTAQ"></picture>
 </p>
 
 <p align="center">
-<img src="assets/a/heading-stack.svg" width="100%" alt="Stack">
-<img src="assets/a/stack.svg" width="100%" alt="Stack: backend, frontend, dados, IA, infra, mobile e jogos">
+<picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/heading-stack-light.svg">
+<img src="assets/a/heading-stack.svg" width="100%" alt="Stack"></picture>
+<picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/stack-light.svg">
+<img src="assets/a/stack.svg" width="100%" alt="Stack: backend, frontend, dados, IA, infra, mobile e jogos"></picture>
 </p>
 
 <p align="center">
@@ -71,11 +111,19 @@ Inglês avançado (C1).
 </p>
 
 <p align="center">
-<img src="assets/a/cta.svg" width="100%" alt="Vamos conversar?">
+<picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/cta-light.svg">
+<img src="assets/a/cta.svg" width="100%" alt="Vamos conversar?"></picture>
 </p>
 
 <p align="center">
-<a href="https://lucas-av.github.io"><img src="assets/a/pill-portfolio.svg" height="36" alt="Portfólio"></a>
-<a href="https://www.linkedin.com/in/lucasvilela-dev/"><img src="assets/a/pill-linkedin.svg" height="36" alt="LinkedIn"></a>
-<a href="mailto:lucasvilela2014@gmail.com"><img src="assets/a/pill-email.svg" height="36" alt="E-mail"></a>
+<a href="https://lucas-av.github.io"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/pill-portfolio-light.svg">
+<img src="assets/a/pill-portfolio.svg" height="36" alt="Portfólio"></picture></a>
+<a href="https://www.linkedin.com/in/lucasvilela-dev/"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/pill-linkedin-light.svg">
+<img src="assets/a/pill-linkedin.svg" height="36" alt="LinkedIn"></picture></a>
+<a href="mailto:lucasvilela2014@gmail.com"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/pill-email-light.svg">
+<img src="assets/a/pill-email.svg" height="36" alt="E-mail"></picture></a>
 </p>

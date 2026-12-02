@@ -17,7 +17,7 @@ export function createBackdrop(canvas, { offset = () => [0, 0], zoom = () => 1 }
   // README hero: full device pixel ratio (the portfolio uses 1x because it blurs it).
   renderer.setPixelRatio(window.devicePixelRatio)
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color('#0e0d0b')
+  scene.background = new THREE.Color('#0d1117')
   const camera = new THREE.PerspectiveCamera(50, 1, 1, 8000)
   const GLOW = glowTexture()
   const points = (pos, col, size, opacity) => {

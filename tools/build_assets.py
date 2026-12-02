@@ -12,9 +12,10 @@ ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "tools" / "fonts"
 
 DESC_WRAP = 40  # brief said 44, but 44 chars of Inter 11.5px overflow the 280px card
-PAPER, CARD, BORDER, INK = "#0e0d0b", "#14110e", "#2f241b", "#f4f0e6"
-EMBER = "#ffb066"
-DIM, FAINT, EMBER_LIGHT, RESIDENCY = "#a8a29a", "#8a847c", "#ffcf94", "#b9a3d9"
+DARK = dict(page="#0d1117", card="#161b22", border="#30363d", ink="#e6edf3", dim="#9198a1", faint="#7d8590",
+            accent="#ffb066", accent_strong="#ffcf94", residency="#b9a3d9", pill_fill="#ffb066", pill_text="#0d1117", glow=".28")
+LIGHT = dict(page="#ffffff", card="#f6f8fa", border="#d0d7de", ink="#1f2328", dim="#59636e", faint="#6e7781",
+             accent="#bc4c00", accent_strong="#bc4c00", residency="#8250df", pill_fill="#bc4c00", pill_text="#ffffff", glow=".14")
 
 CONTENT = {
     "pills": [
@@ -69,6 +70,8 @@ CONTENT["stack"] = [
     ("Infra", "Docker · AWS · GitHub Actions · GitLab CI · Pest · Vitest"),
     ("Mobile & jogos", "Flutter · React Native · Swift · Godot 4"),
 ]
+CONTENT["about"] = ("Construo sistemas web do banco de dados à interface e uso agentes de IA todos os dias "
+                    "(Claude Code, Codex, Antigravity), com skills e servidores MCP próprios. Inglês avançado (C1).")
 CONTENT["cta"] = {"title": "Vamos conversar?", "sub": "Aberto a vagas em engenharia de software e IA."}
 
 
@@ -119,19 +122,19 @@ def wrap(text: str, max_chars: int) -> list:
     return lines + [cur] if cur else lines
 
 
-def card_svg(width: int, height: int, body: str, text: str) -> str:
+def card_svg(width: int, height: int, body: str, text: str, pal: dict) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
         f"<style>{font_css(text)}</style>"
-        f'<rect x=".5" y=".5" width="{width - 1}" height="{height - 1}" rx="12" fill="{CARD}" stroke="{BORDER}"/>'
+        f'<rect x=".5" y=".5" width="{width - 1}" height="{height - 1}" rx="12" fill="{pal["card"]}" stroke="{pal["border"]}"/>'
         f"{body}</svg>"
     )
 
 
-def pill_svg(label: str, primary: bool) -> str:
+def pill_svg(label: str, primary: bool, pal: dict) -> str:
     # ponytail: width estimated from char count (~7.4px/char at 13px Inter 500); measure glyph advances if it clips
     w, h = round(len(label) * 7.4 + 36), 36
-    fill, stroke, color = (EMBER, EMBER, PAPER) if primary else (CARD, BORDER, INK)
+    fill, stroke, color = (pal["pill_fill"], pal["pill_fill"], pal["pill_text"]) if primary else (pal["card"], pal["border"], pal["ink"])
     body = (
         f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="{h // 2}" fill="{fill}" stroke="{stroke}"/>'
         f'<text x="{w / 2}" y="22.5" text-anchor="middle" font-family="Inter" font-weight="500" font-size="13" fill="{color}">{escape(label)}</text>'
@@ -142,20 +145,21 @@ def pill_svg(label: str, primary: bool) -> str:
     )
 
 
-def kpi_svg(source: str, value: str, label: str, desc: str, residency: bool) -> str:
+def kpi_svg(source: str, value: str, label: str, desc: str, residency: bool, pal: dict) -> str:
     lines = wrap(desc, DESC_WRAP)
     desc_svg = "".join(
-        f'<text x="16" y="{104 + 15 * i}" font-family="Inter" font-weight="400" font-size="11.5" fill="{DIM}">{escape(l)}</text>'
+        f'<text x="16" y="{104 + 15 * i}" font-family="Inter" font-weight="400" font-size="11.5" fill="{pal["dim"]}">{escape(l)}</text>'
         for i, l in enumerate(lines)
     )
+    src_color = pal["residency" if residency else "faint"]
     body = (
         f'<text x="16" y="26" font-family="Inter" font-weight="500" font-size="9.5" letter-spacing="0.16em" '
-        f'fill="{RESIDENCY if residency else FAINT}">{escape(source)}</text>'
-        f'<text x="16" y="64" font-family="Fraunces" font-weight="400" font-size="30" fill="{EMBER_LIGHT}">{escape(value)}</text>'
-        f'<text x="16" y="84" font-family="Inter" font-weight="500" font-size="12" fill="{INK}">{escape(label)}</text>'
+        f'fill="{src_color}">{escape(source)}</text>'
+        f'<text x="16" y="64" font-family="Fraunces" font-weight="400" font-size="30" fill="{pal["accent_strong"]}">{escape(value)}</text>'
+        f'<text x="16" y="84" font-family="Inter" font-weight="500" font-size="12" fill="{pal["ink"]}">{escape(label)}</text>'
         f"{desc_svg}"
     )
-    return card_svg(280, 128, body, source + value + label + desc)
+    return card_svg(280, 128, body, source + value + label + desc, pal)
 
 
 def _t(x, y, txt, fam, size, fill, weight=400, extra=""):
@@ -163,82 +167,91 @@ def _t(x, y, txt, fam, size, fill, weight=400, extra=""):
             f"{escape(txt)}</text>")
 
 
-def project_svg(kicker, name, desc, metric, stack, cta, large):
+def project_svg(kicker, name, desc, metric, stack, cta, large, pal):
     w, h = (420, 200) if large else (280, 200)
     lines = wrap(desc, 52 if large else 34)
     y0 = 90 if large else 84
-    body = _t(16, 26, kicker, "Inter", 9.5, RESIDENCY if kicker.startswith("RESIDÊNCIA") else FAINT, 500, ' letter-spacing="0.16em"')
-    body += _t(16, 62 if large else 58, name, "Fraunces", 24 if large else 22, INK)
-    body += "".join(_t(16, y0 + 18 * i, l, "Inter", 12, DIM) for i, l in enumerate(lines))
-    body += _t(16, h - 50, metric, "Inter", 12, EMBER_LIGHT, 500)
-    body += _t(16, h - 24, stack, "Inter", 10.5, FAINT)
+    body = _t(16, 26, kicker, "Inter", 9.5, pal["residency"] if kicker.startswith("RESIDÊNCIA") else pal["faint"], 500, ' letter-spacing="0.16em"')
+    body += _t(16, 62 if large else 58, name, "Fraunces", 24 if large else 22, pal["ink"])
+    body += "".join(_t(16, y0 + 18 * i, l, "Inter", 12, pal["dim"]) for i, l in enumerate(lines))
+    body += _t(16, h - 50, metric, "Inter", 12, pal["accent"], 500)
+    body += _t(16, h - 24, stack, "Inter", 10.5, pal["faint"])
     if cta:
         pw = round(len(cta) * 6.4 + 24)  # ponytail: char-count width estimate, same as pill_svg
-        body += (f'<rect x="{w - 16 - pw}.5" y="12.5" width="{pw}" height="24" rx="12" fill="none" stroke="{EMBER}" stroke-opacity=".5"/>'
-                 + _t(w - 16 - pw / 2, 28.5, cta, "Inter", 11, EMBER_LIGHT, 500, ' text-anchor="middle"'))
-    return card_svg(w, h, body, kicker + name + desc + metric + stack + (cta or ""))
+        body += (f'<rect x="{w - 16 - pw}.5" y="12.5" width="{pw}" height="24" rx="12" fill="none" stroke="{pal["accent"]}" stroke-opacity=".5"/>'
+                 + _t(w - 16 - pw / 2, 28.5, cta, "Inter", 11, pal["accent"], 500, ' text-anchor="middle"'))
+    return card_svg(w, h, body, kicker + name + desc + metric + stack + (cta or ""), pal)
 
 
-def timeline_svg(items):
+def timeline_svg(items, pal):
     rh, h = 84, 28 + 84 * len(items)
-    body = f'<line x1="32" y1="32" x2="32" y2="{32 + rh * (len(items) - 1)}" stroke="{BORDER}" stroke-width="2"/>'
+    body = f'<line x1="32" y1="32" x2="32" y2="{32 + rh * (len(items) - 1)}" stroke="{pal["border"]}" stroke-width="2"/>'
     txt = ""
     for i, it in enumerate(items):
         y = 38 + rh * i
-        body += (f'<circle cx="32" cy="{y - 6}" r="10" fill="{EMBER}" fill-opacity=".16"/>'
-                 f'<circle cx="32" cy="{y - 6}" r="5" fill="{EMBER}"/>')
-        body += _t(60, y, it["role"], "Fraunces", 19, INK)
-        body += _t(60, y + 20, it["org"], "Inter", 12, EMBER_LIGHT, 500)
-        body += _t(60, y + 40, it["desc"], "Inter", 12.5, DIM)
-        body += _t(816, y, it["date"], "Inter", 11.5, FAINT, 400, ' text-anchor="end"')
+        body += (f'<circle cx="32" cy="{y - 6}" r="10" fill="{pal["accent"]}" fill-opacity=".16"/>'
+                 f'<circle cx="32" cy="{y - 6}" r="5" fill="{pal["accent"]}"/>')
+        body += _t(60, y, it["role"], "Fraunces", 19, pal["ink"])
+        body += _t(60, y + 20, it["org"], "Inter", 12, pal["accent"], 500)
+        body += _t(60, y + 40, it["desc"], "Inter", 12.5, pal["dim"])
+        body += _t(816, y, it["date"], "Inter", 11.5, pal["faint"], 400, ' text-anchor="end"')
         txt += "".join(it.values())
-    return card_svg(840, h, body, txt)
+    return card_svg(840, h, body, txt, pal)
 
 
-def stack_svg(rows):
+def stack_svg(rows, pal):
     body = "".join(
-        _t(28, 38 + 34 * i, k.upper(), "Inter", 10, FAINT, 500, ' letter-spacing="0.16em"') + _t(190, 38 + 34 * i, v, "Inter", 13.5, INK)
+        _t(28, 38 + 34 * i, k.upper(), "Inter", 10, pal["faint"], 500, ' letter-spacing="0.16em"') + _t(190, 38 + 34 * i, v, "Inter", 13.5, pal["ink"])
         for i, (k, v) in enumerate(rows)
     )
-    return card_svg(840, 32 + 34 * len(rows), body, "".join(k.upper() + v for k, v in rows))
+    return card_svg(840, 32 + 34 * len(rows), body, "".join(k.upper() + v for k, v in rows), pal)
 
 
-def cta_svg():
+def cta_svg(pal):
     c = CONTENT["cta"]
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="840" height="150" viewBox="0 0 840 150">'
         f"<style>{font_css(c['title'] + c['sub'])}</style>"
-        f'<defs><radialGradient id="g" cx="50%" cy="0%" r="70%"><stop offset="0" stop-color="{EMBER}" stop-opacity=".28"/>'
-        f'<stop offset="1" stop-color="{EMBER}" stop-opacity="0"/></radialGradient></defs>'
-        f'<rect width="840" height="150" rx="12" fill="{PAPER}"/><rect width="840" height="150" rx="12" fill="url(#g)"/>'
-        + _t(420, 74, c["title"], "Fraunces", 34, INK, 400, ' text-anchor="middle"')
-        + _t(420, 106, c["sub"], "Inter", 14.5, DIM, 400, ' text-anchor="middle"')
+        f'<defs><radialGradient id="g" cx="50%" cy="0%" r="70%"><stop offset="0" stop-color="{pal["accent"]}" stop-opacity="{pal["glow"]}"/>'
+        f'<stop offset="1" stop-color="{pal["accent"]}" stop-opacity="0"/></radialGradient></defs>'
+        f'<rect width="840" height="150" rx="12" fill="{pal["card"]}" stroke="{pal["border"]}"/><rect width="840" height="150" rx="12" fill="url(#g)"/>'
+        + _t(420, 74, c["title"], "Fraunces", 34, pal["ink"], 400, ' text-anchor="middle"')
+        + _t(420, 106, c["sub"], "Inter", 14.5, pal["dim"], 400, ' text-anchor="middle"')
         + "</svg>"
     )
 
 
-def heading_svg(text):
+def heading_svg(text, pal):
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="840" height="44" viewBox="0 0 840 44">'
         f"<style>{font_css(text, ['Fraunces'])}</style>"
-        f'<rect width="840" height="44" rx="12" fill="{PAPER}"/>'
-        + _t(16, 27, text, "Fraunces", 22, INK)
-        + f'<rect x="16" y="36" width="36" height="2" rx="1" fill="{EMBER}"/></svg>'
+        f'<rect width="840" height="44" rx="12" fill="{pal["page"]}"/>'
+        + _t(16, 27, text, "Fraunces", 22, pal["ink"])
+        + f'<rect x="16" y="36" width="36" height="2" rx="1" fill="{pal["accent"]}"/></svg>'
     )
+
+
+def about_svg(text, pal):
+    lines = wrap(text, 100)
+    h = 40 + 24 * len(lines)
+    body = "".join(_t(420, 34 + 24 * i, l, "Inter", 14, pal["ink"], 400, ' text-anchor="middle"') for i, l in enumerate(lines))
+    return card_svg(840, h, body, text, pal)
 
 
 def build(out_dir: Path) -> list:
     out_dir.mkdir(parents=True, exist_ok=True)
-    jobs = [(p["file"], pill_svg(p["label"], p["primary"])) for p in CONTENT["pills"]]
-    jobs += [(k["file"], kpi_svg(k["source"], k["value"], k["label"], k["desc"], k["residency"])) for k in CONTENT["kpis"]]
-    jobs += [(k["file"], project_svg(*(k[f] for f in ("kicker", "name", "desc", "metric", "stack", "cta", "large")))) for k in CONTENT["projects"]]
-    jobs += [("timeline", timeline_svg(CONTENT["timeline"])), ("stack", stack_svg(CONTENT["stack"])), ("cta", cta_svg())]
-    jobs += [(f"heading-{n}", heading_svg(t)) for n, t in (("projetos", "Projetos"), ("trajetoria", "Trajetória"), ("stack", "Stack"))]
     paths = []
-    for name, svg in jobs:
-        p = out_dir / f"{name}.svg"
-        p.write_text(svg, encoding="utf-8")
-        paths.append(p)
+    for suffix, pal in (("", DARK), ("-light", LIGHT)):
+        jobs = [(p["file"], pill_svg(p["label"], p["primary"], pal)) for p in CONTENT["pills"]]
+        jobs += [(k["file"], kpi_svg(k["source"], k["value"], k["label"], k["desc"], k["residency"], pal)) for k in CONTENT["kpis"]]
+        jobs += [(k["file"], project_svg(*(k[f] for f in ("kicker", "name", "desc", "metric", "stack", "cta", "large")), pal)) for k in CONTENT["projects"]]
+        jobs += [("timeline", timeline_svg(CONTENT["timeline"], pal)), ("stack", stack_svg(CONTENT["stack"], pal)),
+                 ("about", about_svg(CONTENT["about"], pal)), ("cta", cta_svg(pal))]
+        jobs += [(f"heading-{n}", heading_svg(t, pal)) for n, t in (("projetos", "Projetos"), ("trajetoria", "Trajetória"), ("stack", "Stack"))]
+        for name, svg in jobs:
+            p = out_dir / f"{name}{suffix}.svg"
+            p.write_text(svg, encoding="utf-8")
+            paths.append(p)
     return paths
 
 
