@@ -227,5 +227,39 @@ class MainTests(unittest.TestCase):
             self.assertNotEqual(json.loads((out / "stats.json").read_text())["total"], -1)
 
 
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _b_md():
+    return "\n".join((ROOT / "variants" / "b.md").read_text(encoding="utf-8").splitlines())
+
+
+class VariantBTests(unittest.TestCase):
+    def test_variant_b_pictures_have_light_sources(self):
+        t = _b_md()
+        found = list(re.finditer(r'<img src="assets/(a|b)/([\w-]+)\.svg"', t))
+        self.assertGreater(len(found), 20)
+        for m in found:
+            d, name = m.groups()
+            want = f'<picture>\n<source media="(prefers-color-scheme: light)" srcset="assets/{d}/{name}-light.svg">\n{m.group(0)}'
+            self.assertIn(want, t, name)
+            self.assertTrue((ROOT / "assets" / d / f"{name}-light.svg").exists(), name)
+
+    def test_variant_b_order(self):
+        t = _b_md()
+        order = ["assets/b/banner.svg", "assets/a/pill-portfolio.svg", "assets/b/heading-atividade.svg",
+                 "assets/b/kpi-total.svg", "assets/b/kpi-active.svg", "assets/b/heading-ritmo.svg",
+                 "assets/b/months.svg", "assets/b/heading-linguagens.svg", "assets/b/languages.svg",
+                 "assets/b/heading-projetos.svg", "assets/b/project-ticketz.svg", "assets/b/project-syntonia.svg",
+                 "github-contribution-grid-snake.svg", "assets/a/cta.svg"]
+        pos = [t.index(o) for o in order]
+        self.assertEqual(pos, sorted(pos))
+
+    def test_workflow_has_write_permission_and_secret(self):
+        y = (ROOT / ".github" / "workflows" / "stats.yml").read_text(encoding="utf-8")
+        for s in ("contents: write", "secrets.MY_GITHUB_TOKEN", "cron"):
+            self.assertIn(s, y)
+
+
 if __name__ == "__main__":
     unittest.main()

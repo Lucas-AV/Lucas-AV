@@ -173,7 +173,7 @@ class ReadmeTests(unittest.TestCase):
             self.assertTrue((ROOT / s).exists(), s)
 
     def test_readme_pictures_have_light_sources(self):
-        t = self._readme().decode("utf-8")
+        t = self._readme().decode("utf-8").replace(chr(13) + chr(10), chr(10))
         for m in re.finditer(r'<img src="assets/a/([\w-]+)\.svg"', t):
             name = m.group(1)
             want = f'<picture>\n<source media="(prefers-color-scheme: light)" srcset="assets/a/{name}-light.svg">\n{m.group(0)}'

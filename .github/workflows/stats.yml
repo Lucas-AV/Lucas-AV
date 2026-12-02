@@ -1,0 +1,31 @@
+name: Refresh profile B stats
+
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install fonttools
+      - run: python -m tools.build_stats --out assets/b
+        env:
+          GH_TOKEN: ${{ secrets.MY_GITHUB_TOKEN }}
+      - name: Commit changes
+        run: |
+          git add assets/b
+          if [ -n "$(git status --porcelain assets/b)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898187+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore(profile-b): refresh activity stats"
+            git push
+          fi
