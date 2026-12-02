@@ -13,7 +13,8 @@ FONTS = ROOT / "tools" / "fonts"
 
 DESC_WRAP = 40  # brief said 44, but 44 chars of Inter 11.5px overflow the 280px card
 PAPER, CARD, BORDER, INK = "#0e0d0b", "#14110e", "#2f241b", "#f4f0e6"
-DIM, FAINT, EMBER_LIGHT, RESIDENCY = "#a8a29a", "#8a847c", "#ffcf94", "#b9a3d9"
+EMBER = "#ffb066"
+DIM, FAINT, EMBER_LIGHT, RESIDENCY ="#a8a29a", "#8a847c", "#ffcf94", "#b9a3d9"
 
 CONTENT = {
     "pills": [
@@ -31,6 +32,44 @@ CONTENT = {
          "desc": "e 253 correções em código legado em produção", "residency": False},
     ],
 }
+
+PORTFOLIO = "https://lucas-av.github.io"
+_P = [
+    ("ticketz", "SAAS AUTORAL", "Ticketz", "Sugestões de clientes viram cards do JIRA: widget embutível, triagem com IA, multi-tenant e Stripe.",
+     "530+ testes · CI em 4 jobs", "Java 21 · Spring Boot 3 · Angular 18 · PostgreSQL · RabbitMQ", "Demo ao vivo ↗", "https://lucas-av.github.io/ticketz/", True),
+    ("confereai", "RESIDÊNCIA EM IA", "ConfereAI", "Investiga notícias com o usuário e devolve uma Matriz de Confiança com evidência por critério.",
+     "~975 testes · LLM local", "Python · FastAPI · Ollama · extensão Chrome/Firefox", "Docs ↗", "https://lucas-av.github.io/ConfereAI/", True),
+    ("carristas", "PRODUÇÃO COMERCIAL", "Carristas ERP", "ERP automotivo: ordens de serviço, finanças, NF-e e estoque, em uso por clientes reais.",
+     "527 endpoints · NF-e", "PHP · Laravel · Vue 3 · MySQL · AWS", "Ver no portfólio ↗", PORTFOLIO, True),
+    ("packtrack", "SOLO EM 14 DIAS", "PackTrack", "Rastreamento de encomendas com avisos por WhatsApp, Telegram, Discord e e-mail, em tempo real.",
+     "125 endpoints · 14 dias", "Laravel · Vue 3 · WebSockets", "Página ↗", "https://lucas-av.github.io/packtrack/", True),
+    ("nova", "AUTORAL · PRIVADO", "Nova Workspace", "Quadro infinito com vários agentes de IA, terminais e notas lado a lado.",
+     "486 commits · v0.7", "Electron · TypeScript", None, PORTFOLIO, False),
+    ("runic", "AUTORAL · PRIVADO", "Runic", "Criar jogos em Godot com agentes de IA: servidor MCP e skills próprias.",
+     "1.200+ commits · 12 skills", "Electron · Godot 4 · MCP", None, PORTFOLIO, False),
+    ("syntonia", "RESIDÊNCIA EM IA", "SyntonIA", "Recomendação musical conversacional: LLM entende o pedido, KNN escolhe as faixas.",
+     "128.830 faixas · 118 gêneros", "Python · Pandas · scikit-learn", "Docs ↗", "https://lucas-av.github.io/SyntonIA/", False),
+]
+CONTENT["projects"] = [
+    dict(zip(("key", "kicker", "name", "desc", "metric", "stack", "cta", "link", "large"), r), file=f"project-{r[0]}") for r in _P
+]
+CONTENT["timeline"] = [
+    {"role": "Residente em IA", "org": "Instituto Eldorado · LabLivre UnB", "date": "ago 2026 – atual",
+     "desc": "ConfereAI e SyntonIA, em equipe, com entregas avaliadas."},
+    {"role": "Desenvolvedor Full Stack", "org": "Carristas", "date": "ago 2025 – atual",
+     "desc": "ERP em produção: 434 tasks, NF-e e regras fiscais, 253 correções em legado."},
+    {"role": "Dev APEX & PL/SQL (estágio)", "org": "ANTAQ", "date": "jul 2024 – ago 2025",
+     "desc": "Monitoramento do tráfego aquaviário federal com dashboards em tempo real."},
+]
+CONTENT["stack"] = [
+    ("Backend", "PHP · Laravel · Java · Spring Boot · Node.js · Python · FastAPI"),
+    ("Frontend", "Vue 3 · Angular · React · TypeScript · Tailwind · Three.js"),
+    ("Dados", "PostgreSQL · MySQL · Oracle PL/SQL · Redis · RabbitMQ"),
+    ("IA", "Claude API · Ollama · MCP · agentes e subagentes · RAG"),
+    ("Infra", "Docker · AWS · GitHub Actions · GitLab CI · Pest · Vitest"),
+    ("Mobile & jogos", "Flutter · React Native · Swift · Godot 4"),
+]
+CONTENT["cta"] = {"title": "Vamos conversar?", "sub": "Aberto a vagas em engenharia de software e IA."}
 
 
 @lru_cache(maxsize=None)
@@ -119,10 +158,81 @@ def kpi_svg(source: str, value: str, label: str, desc: str, residency: bool) -> 
     return card_svg(280, 128, body, source + value + label + desc)
 
 
+def _t(x, y, txt, fam, size, fill, weight=400, extra=""):
+    return (f'<text x="{x}" y="{y}" font-family="{fam}" font-weight="{weight}" font-size="{size}" fill="{fill}"{extra}>'
+            f"{escape(txt)}</text>")
+
+
+def project_svg(kicker, name, desc, metric, stack, cta, large):
+    w, h = (420, 230) if large else (280, 200)
+    lines = wrap(desc, 52 if large else 34)
+    y0 = 90 if large else 84
+    body = _t(16, 26, kicker, "Inter", 9.5, RESIDENCY if kicker.startswith("RESIDÊNCIA") else FAINT, 500, ' letter-spacing="0.16em"')
+    body += _t(16, 62 if large else 58, name, "Fraunces", 24 if large else 22, INK)
+    body += "".join(_t(16, y0 + 18 * i, l, "Inter", 12, DIM) for i, l in enumerate(lines))
+    body += _t(16, h - 50, metric, "Inter", 12, EMBER_LIGHT, 500)
+    body += _t(16, h - 24, stack, "Inter", 10.5, FAINT)
+    if cta:
+        pw = round(len(cta) * 6.4 + 24)  # ponytail: char-count width estimate, same as pill_svg
+        body += (f'<rect x="{w - 16 - pw}.5" y="12.5" width="{pw}" height="24" rx="12" fill="none" stroke="{EMBER}" stroke-opacity=".5"/>'
+                 + _t(w - 16 - pw / 2, 28.5, cta, "Inter", 11, EMBER_LIGHT, 500, ' text-anchor="middle"'))
+    return card_svg(w, h, body, kicker + name + desc + metric + stack + (cta or ""))
+
+
+def timeline_svg(items):
+    rh, h = 84, 28 + 84 * len(items)
+    body = f'<line x1="32" y1="32" x2="32" y2="{32 + rh * (len(items) - 1)}" stroke="{BORDER}" stroke-width="2"/>'
+    txt = ""
+    for i, it in enumerate(items):
+        y = 38 + rh * i
+        body += (f'<circle cx="32" cy="{y - 6}" r="10" fill="{EMBER}" fill-opacity=".16"/>'
+                 f'<circle cx="32" cy="{y - 6}" r="5" fill="{EMBER}"/>')
+        body += _t(60, y, it["role"], "Fraunces", 19, INK)
+        body += _t(60, y + 20, it["org"], "Inter", 12, EMBER_LIGHT, 500)
+        body += _t(60, y + 40, it["desc"], "Inter", 12.5, DIM)
+        body += _t(816, y, it["date"], "Inter", 11.5, FAINT, 400, ' text-anchor="end"')
+        txt += "".join(it.values())
+    return card_svg(840, h, body, txt)
+
+
+def stack_svg(rows):
+    body = "".join(
+        _t(28, 38 + 34 * i, k.upper(), "Inter", 10, FAINT, 500, ' letter-spacing="0.16em"') + _t(190, 38 + 34 * i, v, "Inter", 13.5, INK)
+        for i, (k, v) in enumerate(rows)
+    )
+    return card_svg(840, 32 + 34 * len(rows), body, "".join(k.upper() + v for k, v in rows))
+
+
+def cta_svg():
+    c = CONTENT["cta"]
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="840" height="150" viewBox="0 0 840 150">'
+        f"<style>{font_css(c['title'] + c['sub'])}</style>"
+        f'<defs><radialGradient id="g" cx="50%" cy="0%" r="70%"><stop offset="0" stop-color="{EMBER}" stop-opacity=".28"/>'
+        f'<stop offset="1" stop-color="{EMBER}" stop-opacity="0"/></radialGradient></defs>'
+        f'<rect width="840" height="150" rx="12" fill="{PAPER}"/><rect width="840" height="150" rx="12" fill="url(#g)"/>'
+        + _t(420, 74, c["title"], "Fraunces", 34, INK, 400, ' text-anchor="middle"')
+        + _t(420, 106, c["sub"], "Inter", 14.5, DIM, 400, ' text-anchor="middle"')
+        + "</svg>"
+    )
+
+
+def heading_svg(text):
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="840" height="44" viewBox="0 0 840 44">'
+        f"<style>{font_css(text, ['Fraunces'])}</style>"
+        + _t(0, 27, text, "Fraunces", 22, INK)
+        + f'<rect x="0" y="36" width="36" height="2" rx="1" fill="{EMBER}"/></svg>'
+    )
+
+
 def build(out_dir: Path) -> list:
     out_dir.mkdir(parents=True, exist_ok=True)
     jobs = [(p["file"], pill_svg(p["label"], p["primary"])) for p in CONTENT["pills"]]
     jobs += [(k["file"], kpi_svg(k["source"], k["value"], k["label"], k["desc"], k["residency"])) for k in CONTENT["kpis"]]
+    jobs += [(k["file"], project_svg(*(k[f] for f in ("kicker", "name", "desc", "metric", "stack", "cta", "large")))) for k in CONTENT["projects"]]
+    jobs += [("timeline", timeline_svg(CONTENT["timeline"])), ("stack", stack_svg(CONTENT["stack"])), ("cta", cta_svg())]
+    jobs += [(f"heading-{n}", heading_svg(t)) for n, t in (("projetos", "Projetos"), ("trajetoria", "Trajetória"), ("stack", "Stack"))]
     paths = []
     for name, svg in jobs:
         p = out_dir / f"{name}.svg"

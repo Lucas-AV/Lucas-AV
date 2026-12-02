@@ -5,6 +5,8 @@ from tools.build_assets import CONTENT, DESC_WRAP, build, font_css, kpi_svg, wra
 
 WANT = {"pill-portfolio", "pill-cv", "pill-linkedin", "pill-email",
         "kpi-carristas-tasks", "kpi-confereai", "kpi-carristas-api"}
+WANT_A2 = {f"project-{k}" for k in ("ticketz", "confereai", "carristas", "packtrack", "nova", "runic", "syntonia")} | {
+    "timeline", "stack", "cta", "heading-projetos", "heading-trajetoria", "heading-stack"}
 
 
 def cmaps(css):
@@ -27,6 +29,19 @@ class AssetTests(unittest.TestCase):
     def test_build_writes_pills_and_kpis(self):
         self.assertTrue(WANT <= {p.stem for p in self.paths})
 
+    def test_build_writes_all_a_assets(self):
+        self.assertTrue(WANT_A2 <= {p.stem for p in self.paths})
+
+    def test_project_copy_fits(self):
+        for k in CONTENT["projects"]:
+            self.assertLessEqual(len(k["desc"]), 110, k["key"])
+            self.assertLessEqual(len(wrap(k["desc"], 52 if k["large"] else 34)), 3, k["key"])
+
+    def test_private_projects_link_to_portfolio(self):
+        links = {k["key"]: k["link"] for k in CONTENT["projects"]}
+        for key in ("nova", "runic", "carristas"):
+            self.assertEqual(links[key], "https://lucas-av.github.io")
+
     def test_svgs_are_self_contained(self):
         for p in self.paths:
             s = p.read_text(encoding="utf-8")
@@ -36,7 +51,7 @@ class AssetTests(unittest.TestCase):
 
     def test_card_has_own_background(self):
         for p in self.paths:
-            if p.stem.startswith("kpi-"):
+            if p.stem.startswith(("kpi-", "project-")) or p.stem in ("timeline", "stack"):
                 self.assertIn('fill="#14110e"', p.read_text(encoding="utf-8").split("<rect", 2)[1])
 
     def test_subset_covers_all_glyphs(self):
