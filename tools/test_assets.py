@@ -1,7 +1,7 @@
 import base64, io, json, re, tempfile, unittest
 from pathlib import Path
 from fontTools.ttLib import TTFont
-from tools.build_assets import CONTENT, DARK, DESC_WRAP, LIGHT, ROOT, build, font_css, kpi_svg, wrap
+from tools.build_assets import CONTENT, DARK, DESC_WRAP, LIGHT, ROOT, build, cta_svg, font_css, kpi_svg, wrap
 
 WANT = {"pill-portfolio", "pill-cv", "pill-linkedin", "pill-email",
         "kpi-carristas-tasks", "kpi-confereai", "kpi-carristas-api"}
@@ -196,6 +196,10 @@ class ReadmeTests(unittest.TestCase):
         y = (ROOT / ".github" / "workflows" / "snake.yml").read_text(encoding="utf-8")
         self.assertIn("#ffb066", y)
         self.assertIn("#e5484d", y)
+
+    def test_cta_glow_from_palette_key_not_identity(self):
+        self.assertIn('stop-opacity=".28"', cta_svg(dict(DARK)))
+        self.assertIn('stop-opacity=".14"', cta_svg(dict(LIGHT)))
 
 
 if __name__ == "__main__":

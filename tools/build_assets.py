@@ -13,9 +13,9 @@ FONTS = ROOT / "tools" / "fonts"
 
 DESC_WRAP = 40  # brief said 44, but 44 chars of Inter 11.5px overflow the 280px card
 DARK = dict(page="#0d1117", card="#161b22", border="#30363d", ink="#e6edf3", dim="#9198a1", faint="#7d8590",
-            accent="#ffb066", accent_strong="#ffcf94", residency="#b9a3d9", pill_fill="#ffb066", pill_text="#0d1117")
-LIGHT = dict(page="#ffffff", card="#f6f8fa", border="#d0d7de", ink="#1f2328", dim="#59636e", faint="#818b98",
-             accent="#bc4c00", accent_strong="#bc4c00", residency="#8250df", pill_fill="#bc4c00", pill_text="#ffffff")
+            accent="#ffb066", accent_strong="#ffcf94", residency="#b9a3d9", pill_fill="#ffb066", pill_text="#0d1117", glow=".28")
+LIGHT = dict(page="#ffffff", card="#f6f8fa", border="#d0d7de", ink="#1f2328", dim="#59636e", faint="#6e7781",
+             accent="#bc4c00", accent_strong="#bc4c00", residency="#8250df", pill_fill="#bc4c00", pill_text="#ffffff", glow=".14")
 
 CONTENT = {
     "pills": [
@@ -212,7 +212,7 @@ def cta_svg(pal):
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="840" height="150" viewBox="0 0 840 150">'
         f"<style>{font_css(c['title'] + c['sub'])}</style>"
-        f'<defs><radialGradient id="g" cx="50%" cy="0%" r="70%"><stop offset="0" stop-color="{pal["accent"]}" stop-opacity="{".28" if pal is DARK else ".14"}"/>'
+        f'<defs><radialGradient id="g" cx="50%" cy="0%" r="70%"><stop offset="0" stop-color="{pal["accent"]}" stop-opacity="{pal["glow"]}"/>'
         f'<stop offset="1" stop-color="{pal["accent"]}" stop-opacity="0"/></radialGradient></defs>'
         f'<rect width="840" height="150" rx="12" fill="{pal["card"]}" stroke="{pal["border"]}"/><rect width="840" height="150" rx="12" fill="url(#g)"/>'
         + _t(420, 74, c["title"], "Fraunces", 34, pal["ink"], 400, ' text-anchor="middle"')
