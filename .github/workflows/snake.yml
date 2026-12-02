@@ -21,8 +21,8 @@ jobs:
         with:
           github_user_name: Lucas-AV
           outputs: |
-            dist/github-contribution-grid-snake.svg
-            dist/github-contribution-grid-snake-dark.svg?palette=github-dark&color_snake=#8be9fd&color_dots=#44475a,#6272a4,#8be9fd,#50fa7b,#ffb86c
+            dist/github-contribution-grid-snake.svg?palette=github-light&color_snake=#e5484d&color_dots=#ebedf0,#f6d5b8,#f0a868,#e0733a,#b8322f
+            dist/github-contribution-grid-snake-dark.svg?palette=github-dark&color_snake=#ffb066&color_dots=#161b22,#3a2a20,#7a4a26,#c8743a,#ffb066
         env:
           GITHUB_TOKEN: ${{ secrets.MY_GITHUB_TOKEN }}
 

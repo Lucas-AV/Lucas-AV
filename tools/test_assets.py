@@ -105,5 +105,30 @@ class HeroTests(unittest.TestCase):
         self.assertLess(ImageStat.Stat(ImageChops.difference(first, last)).mean[0], 6.0)
 
 
+class ReadmeTests(unittest.TestCase):
+    def _readme(self):
+        return (ROOT / "README.md").read_bytes()
+
+    def test_readme_is_variant_a(self):
+        self.assertEqual(self._readme(), (ROOT / "variants" / "a.md").read_bytes())
+
+    def test_readme_assets_exist(self):
+        srcs = re.findall(r'src="(assets/[^"]+)"', self._readme().decode("utf-8"))
+        self.assertGreaterEqual(len(srcs), 20)
+        for s in srcs:
+            self.assertTrue((ROOT / s).exists(), s)
+
+    def test_readme_no_authorship_percent(self):
+        t = self._readme().decode("utf-8")
+        self.assertNotIn("dos commits", t)
+        self.assertNotIn("Product Owner", t)
+        self.assertEqual(re.findall(r"\d\s*%", re.sub(r'width="\d+%"', "", t)), [])
+
+    def test_snake_outputs_ember(self):
+        y = (ROOT / ".github" / "workflows" / "snake.yml").read_text(encoding="utf-8")
+        self.assertIn("#ffb066", y)
+        self.assertIn("#e5484d", y)
+
+
 if __name__ == "__main__":
     unittest.main()
