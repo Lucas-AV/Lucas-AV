@@ -92,6 +92,11 @@ class HeroTests(unittest.TestCase):
         with Image.open(p) as im:
             self.assertTrue(im.is_animated)
             self.assertGreaterEqual(im.n_frames, 60)
+            self.assertEqual(im.size, (1760, 560))
+            self.assertEqual(im.info.get("loop"), 0)
+            im.seek(1)
+            im.load()  # Pillow fills a WebP frame's duration on load
+            self.assertAlmostEqual(im.info["duration"], 1000 / 15, delta=2)
             gray = lambda: im.convert("L").resize((220, 70))
             im.seek(0)
             first = gray()

@@ -43,6 +43,8 @@ try {
   await page.setViewport({ width: 880, height: 280, deviceScaleFactor: 2 })
   await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'networkidle0' })
   await page.waitForFunction('window.bd', { timeout: 120000 })
+  const fonts = await page.evaluate(() => ['40px Fraunces', '13px Inter', '500 11px Inter'].filter((f) => !document.fonts.check(f)))
+  if (fonts.length) throw new Error(`fonts not loaded: ${fonts.join(', ')}`)
   await page.evaluate(() => window.bd.render(0))
   for (let i = 0; i < frames; i++) {
     if (i) await page.evaluate((dt) => window.bd.render(dt), 1 / fps)

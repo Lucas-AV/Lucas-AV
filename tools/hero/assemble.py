@@ -24,7 +24,7 @@ def main():
     ap.add_argument("frames")
     ap.add_argument("out")
     ap.add_argument("--crossfade", type=int, default=15)
-    ap.add_argument("--quality", type=int, default=70)
+    ap.add_argument("--quality", type=int, default=80)
     ap.add_argument("--fps", type=float, default=15)
     a = ap.parse_args()
     frames = [Image.open(p).convert("RGB") for p in sorted(Path(a.frames).glob("frame-*.png"))]
