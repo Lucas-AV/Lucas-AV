@@ -2,6 +2,7 @@
 A, B e C são três propostas de README para o perfil; `variants/a.md`, `variants/b.md` e `variants/c.md`.
 Para trocar a ativa: `cp variants/<x>.md README.md`.
 Os assets de cada variante ficam em `assets/<x>/`.
+C (polir o atual) é markdown puro com badges do shields.io, sem assets próprios.
 Para regenerar os SVGs: `python tools/build_assets.py`.
 Regenerar reescreve todos os SVGs (os bytes do subset de fonte não são estáveis): ruído de diff esperado.
 A gravação do hero está em `tools/hero/README.md`.
