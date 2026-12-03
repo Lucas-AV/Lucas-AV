@@ -180,6 +180,13 @@ class ReadmeTests(unittest.TestCase):
             self.assertIn(want, t, name)
             self.assertTrue((ROOT / "assets" / "a" / f"{name}-light.svg").exists(), name)
 
+    def test_readme_has_blackhole_picture(self):
+        t = self._readme().decode("utf-8").replace(chr(13) + chr(10), chr(10))
+        self.assertIn('<picture>\n<source media="(prefers-color-scheme: light)" srcset="assets/a/blackhole-light.svg">\n<img src="assets/a/blackhole.svg"', t)
+        for n in ("blackhole.svg", "blackhole-light.svg"):
+            self.assertTrue((ROOT / "assets" / "a" / n).exists(), n)
+        self.assertNotIn("github-contribution-grid-snake", t)
+
     def test_readme_has_about_card_not_paragraph(self):
         t = self._readme().decode("utf-8")
         self.assertIn("assets/a/about.svg", t)
@@ -195,7 +202,10 @@ class ReadmeTests(unittest.TestCase):
     def test_snake_outputs_ember(self):
         y = (ROOT / ".github" / "workflows" / "snake.yml").read_text(encoding="utf-8")
         self.assertIn("#ffb066", y)
-        self.assertIn("#e5484d", y)
+        self.assertIn("#bc4c00", y)
+        self.assertNotIn("#e5484d", y)
+        self.assertIn("github-contribution-grid-snake-green.svg", y)
+        self.assertIn("github-contribution-grid-snake-green-dark.svg", y)
 
     def test_cta_glow_from_palette_key_not_identity(self):
         self.assertIn('stop-opacity=".28"', cta_svg(dict(DARK)))
