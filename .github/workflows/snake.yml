@@ -22,8 +22,10 @@ jobs:
           github_token: ${{ secrets.MY_GITHUB_TOKEN }}
           github_user_name: Lucas-AV
           outputs: |
-            dist/github-contribution-grid-snake.svg?palette=github-light&color_snake=#e5484d&color_dots=#ebedf0,#f6d5b8,#f0a868,#e0733a,#b8322f
+            dist/github-contribution-grid-snake.svg?palette=github-light&color_snake=#bc4c00&color_dots=#ebedf0,#f6d5b8,#e9a46a,#d26d2a,#bc4c00
             dist/github-contribution-grid-snake-dark.svg?palette=github-dark&color_snake=#ffb066&color_dots=#161b22,#3a2a20,#7a4a26,#c8743a,#ffb066
+            dist/github-contribution-grid-snake-green.svg?palette=github-light&color_snake=#216e39&color_dots=#ebedf0,#9be9a8,#40c463,#30a14e,#216e39
+            dist/github-contribution-grid-snake-green-dark.svg?palette=github-dark&color_snake=#39d353&color_dots=#161b22,#0e4429,#006d32,#26a641,#39d353
 
       - name: Push to 'output' branch
         uses: crazy-max/ghaction-github-pages@v4
