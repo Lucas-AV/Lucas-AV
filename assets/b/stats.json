@@ -1,0 +1,125 @@
+{
+  "active_days": 299,
+  "current_streak": 30,
+  "days": 365,
+  "languages": [
+    {
+      "name": "JavaScript",
+      "pct": 23.4
+    },
+    {
+      "name": "Vue",
+      "pct": 23.3
+    },
+    {
+      "name": "TypeScript",
+      "pct": 22.9
+    },
+    {
+      "name": "PHP",
+      "pct": 20.0
+    },
+    {
+      "name": "Python",
+      "pct": 7.7
+    },
+    {
+      "name": "Java",
+      "pct": 1.7
+    },
+    {
+      "name": "Outras",
+      "pct": 1.0
+    }
+  ],
+  "longest_streak": 62,
+  "months": [
+    {
+      "count": 580,
+      "label": "jan"
+    },
+    {
+      "count": 314,
+      "label": "fev"
+    },
+    {
+      "count": 569,
+      "label": "mar"
+    },
+    {
+      "count": 659,
+      "label": "abr"
+    },
+    {
+      "count": 1693,
+      "label": "mai"
+    },
+    {
+      "count": 1344,
+      "label": "jun"
+    },
+    {
+      "count": 1436,
+      "label": "jul"
+    },
+    {
+      "count": 1462,
+      "label": "ago"
+    },
+    {
+      "count": 4048,
+      "label": "set"
+    },
+    {
+      "count": 6662,
+      "label": "out"
+    },
+    {
+      "count": 4006,
+      "label": "nov"
+    },
+    {
+      "count": 501,
+      "label": "dez"
+    }
+  ],
+  "projects": {
+    "carristas": {
+      "commits": 4578,
+      "language": "PHP",
+      "last": "02/12"
+    },
+    "confereai": {
+      "commits": 838,
+      "language": "Python",
+      "last": "23/10"
+    },
+    "nova": {
+      "commits": 1242,
+      "language": "TypeScript",
+      "last": "02/12"
+    },
+    "packtrack": {
+      "commits": 579,
+      "language": "Vue",
+      "last": "23/11"
+    },
+    "runic": {
+      "commits": 1203,
+      "language": "JavaScript",
+      "last": "16/11"
+    },
+    "syntonia": {
+      "commits": 396,
+      "language": "Jupyter Notebook",
+      "last": "09/09"
+    },
+    "ticketz": {
+      "commits": 386,
+      "language": "Java",
+      "last": "02/12"
+    }
+  },
+  "total": 23676,
+  "updated": "02/12/2026"
+}
