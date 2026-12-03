@@ -1,4 +1,4 @@
-name: Refresh profile B stats
+name: Refresh profile stats
 
 on:
   schedule:
@@ -25,6 +25,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.MY_GITHUB_TOKEN }}
       - run: python -m tools.build_blackhole --out assets/a
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.MY_GITHUB_TOKEN }}
       - name: Commit changes
