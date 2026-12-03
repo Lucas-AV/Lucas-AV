@@ -43,6 +43,7 @@ def flights(counts, seed=7):
         x, y = PAD + (i // 7) * STEP, PAD + (i % 7) * STEP
         launch = (x + CELL / 2) / W * BH_PASS * .92 - 1.6 + r * 2.2
         launch = max(launch, .3 + r * .5)  # seam: everything is at rest at t=0
+        dur = max(.2, min(dur, BH_PASS + .5 - launch))  # end before the hole is gone
         out.append(dict(x=x, y=y, level=lv[i], launch=launch, dur=dur, side=side))
     return out
 

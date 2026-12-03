@@ -2,6 +2,7 @@ import os, re, tempfile, unittest
 from datetime import date, timedelta
 from pathlib import Path
 from unittest import mock
+from xml.dom import minidom
 
 from tools import build_blackhole as bh
 
@@ -38,7 +39,15 @@ class T(unittest.TestCase):
         self.assertEqual(re.findall(r"https?://[^\"')\s]+", s), ["http://www.w3.org/2000/svg"])
 
     def test_reduced_motion_block_present(self):
-        self.assertIn("prefers-reduced-motion:reduce", bh.svg(COUNTS, bh.DARK))
+        self.assertIn("@media (prefers-reduced-motion:reduce){.b,.h,.s{animation:none!important}}", bh.svg(COUNTS, bh.DARK))
+
+    def test_svg_parses_as_xml(self):
+        for p in (bh.DARK, bh.LIGHT):
+            minidom.parseString(bh.svg(COUNTS, p))
+
+    def test_flights_end_before_hole_fades(self):
+        for f in bh.flights(COUNTS):
+            self.assertLessEqual(f["launch"] + f["dur"], bh.BH_PASS + .5 + 1e-9)
 
     def test_light_uses_light_palette(self):
         s = bh.svg(COUNTS, bh.LIGHT)
