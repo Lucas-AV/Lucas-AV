@@ -195,7 +195,10 @@ class ReadmeTests(unittest.TestCase):
     def test_snake_outputs_ember(self):
         y = (ROOT / ".github" / "workflows" / "snake.yml").read_text(encoding="utf-8")
         self.assertIn("#ffb066", y)
-        self.assertIn("#e5484d", y)
+        self.assertIn("#bc4c00", y)
+        self.assertNotIn("#e5484d", y)
+        self.assertIn("github-contribution-grid-snake-green.svg", y)
+        self.assertIn("github-contribution-grid-snake-green-dark.svg", y)
 
     def test_cta_glow_from_palette_key_not_identity(self):
         self.assertIn('stop-opacity=".28"', cta_svg(dict(DARK)))

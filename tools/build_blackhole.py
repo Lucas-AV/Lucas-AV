@@ -129,7 +129,7 @@ def svg(counts, pal, seed=7):
             f'<circle r="{_n(R * .66, 2)}" fill="none" stroke="{d[0]}" stroke-width="2.5"/></g>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">'
             f'<title>Gráfico de contribuições engolido por um buraco negro</title>'
-            f'<defs><radialGradient id="halo" r="1"><stop offset="0" stop-color="{d[1]}" stop-opacity=".4"/>'
+            f'<defs><radialGradient id="halo" r=".5"><stop offset="0" stop-color="{d[1]}" stop-opacity=".4"/>'
             f'<stop offset=".217" stop-color="{d[1]}" stop-opacity=".4"/><stop offset="1" stop-color="{d[1]}" stop-opacity="0"/></radialGradient></defs>'
             f'<style>{"".join(css)}</style>{bg}{blocks}{hole}</svg>')
 
