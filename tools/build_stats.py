@@ -27,7 +27,7 @@ IGNORED_LANGUAGES = {"HTML", "CSS", "SCSS", "Jupyter Notebook", "Makefile", "Doc
 MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 
 Q_MAIN = """query{viewer{id
-contributionsCollection{totalCommitContributions contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}"""
+contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}"""
 Q_REPO = """query($owner:String!,$name:String!,$since:GitTimestamp!,$id:ID!){repository(owner:$owner,name:$name){
 pushedAt primaryLanguage{name}languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}
 defaultBranchRef{target{... on Commit{history(since:$since,author:{id:$id}){totalCount}}}}}}"""
@@ -69,8 +69,7 @@ def fetch(token, now):
                            "language": (r.get("primaryLanguage") or {}).get("name")}
         except Exception:  # one repo failing must not kill the run (never log the token)
             repos[full] = None
-    return {"calendar": cal, "languages": langs, "repos": repos,
-            "year_commits": v["contributionsCollection"]["totalCommitContributions"]}
+    return {"calendar": cal, "languages": langs, "repos": repos}
 
 
 def derive(raw, today):
@@ -111,7 +110,6 @@ def derive(raw, today):
                          "language": rs[0]["language"]}
     return {"total": sum(series), "current_streak": cur, "longest_streak": longest,
             "active_days": sum(1 for c in series if c), "days": 365, "months": months,
-            "year_commits": raw["year_commits"],  # last 365 days (GitHub default range)
             "languages": langs,
             "projects": projects}
 
@@ -208,7 +206,7 @@ def render(stats, out_dir):
             ("streak", fmt_int(stats["current_streak"]), _dias(stats["current_streak"], "de sequência atual")),
             ("longest", fmt_int(stats["longest_streak"]), _dias(stats["longest_streak"], "na maior sequência")),
             ("active", f"{stats['active_days']}/{stats['days']}", "dias ativos no ano"))]
-        jobs.append(("kpi-year", ba.kpi_svg("GITHUB", f"{fmt_int(stats['year_commits'])} commits", "nos últimos 365 dias",
+        jobs.append(("kpi-year", ba.kpi_svg("GITHUB", fmt_int(stats["total"]), "contribuições nos últimos 365 dias",
                                             "públicos e privados · atualizado a cada 3h", False, pal)))
         jobs += [("months", _months(stats["months"], pal)), ("languages", _languages(stats["languages"], pal))]
         for p in ba.CONTENT["projects"]:

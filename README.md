@@ -29,7 +29,7 @@
 <img src="assets/a/kpi-carristas-api.svg" width="24%" alt="527 endpoints na API do ERP"></picture>
 <picture>
 <source media="(prefers-color-scheme: light)" srcset="assets/b/kpi-year-light.svg">
-<img src="assets/b/kpi-year.svg" width="24%" alt="Commits no GitHub nos últimos 365 dias"></picture>
+<img src="assets/b/kpi-year.svg" width="24%" alt="Contribuições no GitHub nos últimos 365 dias"></picture>
 </p>
 
 <p align="center">
