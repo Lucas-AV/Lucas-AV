@@ -26,9 +26,8 @@ IGNORED_LANGUAGES = {"HTML", "CSS", "SCSS", "Jupyter Notebook", "Makefile", "Doc
                      "PowerShell", "ShaderLab", "GLSL", "HLSL", "Blade"}
 MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 
-Q_MAIN = """query($from:DateTime!,$to:DateTime!){viewer{id
-contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}
-year:contributionsCollection(from:$from,to:$to){totalCommitContributions}}}"""
+Q_MAIN = """query{viewer{id
+contributionsCollection{totalCommitContributions contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}"""
 Q_REPO = """query($owner:String!,$name:String!,$since:GitTimestamp!,$id:ID!){repository(owner:$owner,name:$name){
 pushedAt primaryLanguage{name}languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}
 defaultBranchRef{target{... on Commit{history(since:$since,author:{id:$id}){totalCount}}}}}}"""
@@ -46,9 +45,7 @@ def _gql(token, query, variables):
 def fetch(token, now):
     since = (now - timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%SZ")
     langs = {}  # languages come only from the featured PROJECT_REPOS
-    start = datetime(now.astimezone(TZ).year, 1, 1, tzinfo=TZ).astimezone(timezone.utc)
-    fmt = "%Y-%m-%dT%H:%M:%SZ"
-    res = _gql(token, Q_MAIN, {"from": start.strftime(fmt), "to": now.strftime(fmt)})
+    res = _gql(token, Q_MAIN, {})
     if res.get("errors") or not res.get("data"):
         raise RuntimeError("GraphQL main query failed")
     v = res["data"]["viewer"]
@@ -73,7 +70,7 @@ def fetch(token, now):
         except Exception:  # one repo failing must not kill the run (never log the token)
             repos[full] = None
     return {"calendar": cal, "languages": langs, "repos": repos,
-            "year_commits": v["year"]["totalCommitContributions"]}
+            "year_commits": v["contributionsCollection"]["totalCommitContributions"]}
 
 
 def derive(raw, today):
@@ -114,7 +111,7 @@ def derive(raw, today):
                          "language": rs[0]["language"]}
     return {"total": sum(series), "current_streak": cur, "longest_streak": longest,
             "active_days": sum(1 for c in series if c), "days": 365, "months": months,
-            "year": today.year, "year_commits": raw["year_commits"],
+            "year_commits": raw["year_commits"],  # last 365 days (GitHub default range)
             "languages": langs,
             "projects": projects}
 
@@ -211,7 +208,7 @@ def render(stats, out_dir):
             ("streak", fmt_int(stats["current_streak"]), _dias(stats["current_streak"], "de sequência atual")),
             ("longest", fmt_int(stats["longest_streak"]), _dias(stats["longest_streak"], "na maior sequência")),
             ("active", f"{stats['active_days']}/{stats['days']}", "dias ativos no ano"))]
-        jobs.append(("kpi-year", ba.kpi_svg("GITHUB", f"{fmt_int(stats['year_commits'])} commits", f"em {stats['year']}",
+        jobs.append(("kpi-year", ba.kpi_svg("GITHUB", f"{fmt_int(stats['year_commits'])} commits", "nos últimos 365 dias",
                                             "públicos e privados · atualizado a cada 3h", False, pal)))
         jobs += [("months", _months(stats["months"], pal)), ("languages", _languages(stats["languages"], pal))]
         for p in ba.CONTENT["projects"]:
