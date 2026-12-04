@@ -63,7 +63,8 @@ class DeriveTests(unittest.TestCase):
         self.assertIsNone(d["projects"]["carristas"])
 
     def test_year_commits_passthrough(self):
-        self.assertEqual((self.d["year"], self.d["year_commits"]), (2026, 321))
+        self.assertEqual(self.d["year_commits"], 321)
+        self.assertNotIn("year", self.d)
 
     def test_carristas_sums_repos(self):
         # latest push 2026-11-30T02:00Z = 29/11 in Sao Paulo
@@ -84,11 +85,10 @@ class FetchTests(unittest.TestCase):
             v = body["variables"]
             if "owner" not in v:
                 self.assertNotIn("repositories", body["query"])
-                self.assertEqual(v["from"], "2026-01-01T03:00:00Z")
-                self.assertEqual(v["to"], "2026-12-02T12:00:00Z")
+                self.assertEqual(v, {})  # default range = last year up to now
                 self.assertIn("totalCommitContributions", body["query"])
-                return FakeResp({"data": {"viewer": {"id": "U1", "year": {"totalCommitContributions": 321},
-                    "contributionsCollection": {"contributionCalendar": {"weeks": [
+                return FakeResp({"data": {"viewer": {"id": "U1",
+                    "contributionsCollection": {"totalCommitContributions": 321, "contributionCalendar": {"weeks": [
                         {"contributionDays": [day("2026-12-01", 2), day("2026-12-02", 0)]}]}}}}})
             self.assertIn("orderBy:{field:SIZE,direction:DESC}", body["query"])
             if v["name"] == "ticketz":
@@ -192,7 +192,7 @@ class RenderTests(unittest.TestCase):
 
     def test_kpi_year_text(self):
         s = self.svg("kpi-year")
-        for x in ("321 commits", "em 2026", "GITHUB"):
+        for x in ("321 commits", "nos últimos 365 dias", "GITHUB"):
             self.assertIn(x, s)
 
     def test_months_has_no_sum(self):
