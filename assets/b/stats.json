@@ -5,23 +5,23 @@
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 24.0
+      "pct": 24.4
     },
     {
       "name": "JavaScript",
-      "pct": 23.0
+      "pct": 22.9
     },
     {
       "name": "Vue",
-      "pct": 23.0
+      "pct": 22.9
     },
     {
       "name": "PHP",
-      "pct": 19.8
+      "pct": 19.7
     },
     {
       "name": "Python",
-      "pct": 7.6
+      "pct": 7.5
     },
     {
       "name": "Java",
@@ -29,7 +29,7 @@
     },
     {
       "name": "Outras",
-      "pct": 1.0
+      "pct": 0.9
     }
   ],
   "longest_streak": 62,
@@ -79,47 +79,54 @@
       "label": "nov"
     },
     {
-      "count": 991,
+      "count": 1080,
       "label": "dez"
     }
   ],
   "projects": {
     "carristas": {
-      "commits": 4544,
+      "commits": 4543,
+      "commits_all": 5959,
       "language": "PHP",
       "last": "04/12"
     },
     "confereai": {
       "commits": 838,
+      "commits_all": 838,
       "language": "Python",
       "last": "23/10"
     },
     "nova": {
-      "commits": 1393,
+      "commits": 1421,
+      "commits_all": 1421,
       "language": "TypeScript",
       "last": "04/12"
     },
     "packtrack": {
       "commits": 579,
+      "commits_all": 579,
       "language": "Vue",
       "last": "23/11"
     },
     "runic": {
       "commits": 1203,
+      "commits_all": 1203,
       "language": "JavaScript",
       "last": "16/11"
     },
     "syntonia": {
       "commits": 396,
+      "commits_all": 396,
       "language": "Jupyter Notebook",
       "last": "09/09"
     },
     "ticketz": {
       "commits": 386,
+      "commits_all": 386,
       "language": "Java",
       "last": "02/12"
     }
   },
-  "total": 24117,
+  "total": 24206,
   "updated": "04/12/2026"
 }
