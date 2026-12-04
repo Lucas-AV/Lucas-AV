@@ -62,6 +62,9 @@ class DeriveTests(unittest.TestCase):
         self.assertIsNone(d["projects"]["confereai"])
         self.assertIsNone(d["projects"]["carristas"])
 
+    def test_year_commits_passthrough(self):
+        self.assertEqual((self.d["year"], self.d["year_commits"]), (2026, 321))
+
     def test_carristas_sums_repos(self):
         # latest push 2026-11-30T02:00Z = 29/11 in Sao Paulo
         self.assertEqual(self.d["projects"]["carristas"], {"commits": 65, "last": "29/11", "language": "PHP"})
@@ -81,7 +84,10 @@ class FetchTests(unittest.TestCase):
             v = body["variables"]
             if "owner" not in v:
                 self.assertNotIn("repositories", body["query"])
-                return FakeResp({"data": {"viewer": {"id": "U1",
+                self.assertEqual(v["from"], "2026-01-01T03:00:00Z")
+                self.assertEqual(v["to"], "2026-12-02T12:00:00Z")
+                self.assertIn("totalCommitContributions", body["query"])
+                return FakeResp({"data": {"viewer": {"id": "U1", "year": {"totalCommitContributions": 321},
                     "contributionsCollection": {"contributionCalendar": {"weeks": [
                         {"contributionDays": [day("2026-12-01", 2), day("2026-12-02", 0)]}]}}}}})
             self.assertIn("orderBy:{field:SIZE,direction:DESC}", body["query"])
@@ -106,6 +112,14 @@ class FetchTests(unittest.TestCase):
                          {"commits": 7, "pushed_at": "2026-11-20T10:00:00Z", "language": "Java"})
         self.assertIsNone(raw["repos"]["Lucas-AV/ConfereAI"])
         self.assertEqual(len(raw["repos"]), 8)
+        self.assertEqual(raw["year_commits"], 321)
+
+    def test_fetch_year_errors_raise(self):
+        fake = lambda req, timeout=None: FakeResp({"errors": [{"message": "x"}], "data": None})
+        now = datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc)
+        with mock.patch.object(urllib.request, "urlopen", fake):
+            with self.assertRaises(RuntimeError):
+                bs.fetch("tok", now)
 
 
 NAMES = (["banner", "months", "languages"] + [f"heading-{n}" for n in ("atividade", "ritmo", "linguagens", "projetos")]
@@ -249,6 +263,17 @@ class MainTests(unittest.TestCase):
                     bs.main(["--out", str(out)])
             r.assert_not_called()
             self.assertEqual(json.loads((out / "stats.json").read_text()), {"total": 5})
+
+    def test_main_writes_when_only_year_commits_changed(self):
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t)
+            today = datetime.now(timezone.utc).astimezone(bs.TZ).date()
+            d = bs.derive(FULL, today)
+            (out / "stats.json").write_text(json.dumps({**d, "year_commits": d["year_commits"] - 1}))
+            rc, r = self.run_main(out)
+            self.assertEqual(rc, 0)
+            r.assert_called_once()
+            self.assertEqual(json.loads((out / "stats.json").read_text())["year_commits"], FULL["year_commits"])
 
     def test_main_writes_when_changed(self):
         with tempfile.TemporaryDirectory() as t:
