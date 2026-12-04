@@ -30,7 +30,7 @@ Q_MAIN = """query{viewer{id
 contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}"""
 Q_REPO = """query($owner:String!,$name:String!,$since:GitTimestamp!,$id:ID!){repository(owner:$owner,name:$name){
 pushedAt primaryLanguage{name}languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}
-defaultBranchRef{target{... on Commit{history(since:$since,author:{id:$id}){totalCount}}}}}}"""
+defaultBranchRef{target{... on Commit{history(since:$since,author:{id:$id}){totalCount}all:history(author:{id:$id}){totalCount}}}}}}"""
 
 
 def _gql(token, query, variables):
@@ -65,6 +65,7 @@ def fetch(token, now):
                 langs[e["node"]["name"]] = langs.get(e["node"]["name"], 0) + e["size"]
             tgt = (r.get("defaultBranchRef") or {}).get("target") or {}
             repos[full] = {"commits": (tgt.get("history") or {}).get("totalCount", 0),
+                           "commits_all": (tgt.get("all") or {}).get("totalCount", 0),
                            "pushed_at": r["pushedAt"],
                            "language": (r.get("primaryLanguage") or {}).get("name")}
         except Exception:  # one repo failing must not kill the run (never log the token)
@@ -106,6 +107,7 @@ def derive(raw, today):
             continue
         last = max(datetime.fromisoformat(r["pushed_at"].replace("Z", "+00:00")) for r in rs)
         projects[key] = {"commits": sum(r["commits"] for r in rs),
+                         "commits_all": sum(r["commits_all"] for r in rs),
                          "last": last.astimezone(TZ).strftime("%d/%m"),
                          "language": rs[0]["language"]}
     return {"total": sum(series), "current_streak": cur, "longest_streak": longest,
