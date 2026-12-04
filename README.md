@@ -17,17 +17,19 @@
 <img src="assets/a/pill-email.svg" height="36" alt="E-mail"></picture></a>
 </p>
 
-<!-- 4º destaque: use width="24%" nos quatro -->
 <p align="center">
 <picture>
 <source media="(prefers-color-scheme: light)" srcset="assets/a/kpi-carristas-tasks-light.svg">
-<img src="assets/a/kpi-carristas-tasks.svg" width="32%" alt="434 tasks entregues no ERP Carristas"></picture>
+<img src="assets/a/kpi-carristas-tasks.svg" width="24%" alt="434 tasks entregues no ERP Carristas"></picture>
 <picture>
 <source media="(prefers-color-scheme: light)" srcset="assets/a/kpi-confereai-light.svg">
-<img src="assets/a/kpi-confereai.svg" width="32%" alt="45/48 casos de avaliação do ConfereAI"></picture>
+<img src="assets/a/kpi-confereai.svg" width="24%" alt="45/48 casos de avaliação do ConfereAI"></picture>
 <picture>
 <source media="(prefers-color-scheme: light)" srcset="assets/a/kpi-carristas-api-light.svg">
-<img src="assets/a/kpi-carristas-api.svg" width="32%" alt="527 endpoints na API do ERP"></picture>
+<img src="assets/a/kpi-carristas-api.svg" width="24%" alt="527 endpoints na API do ERP"></picture>
+<picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/b/kpi-year-light.svg">
+<img src="assets/b/kpi-year.svg" width="24%" alt="Commits no GitHub este ano"></picture>
 </p>
 
 <p align="center">
