@@ -5,15 +5,15 @@
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 23.8
+      "pct": 24.0
     },
     {
       "name": "JavaScript",
-      "pct": 23.1
+      "pct": 23.0
     },
     {
       "name": "Vue",
-      "pct": 23.1
+      "pct": 23.0
     },
     {
       "name": "PHP",
@@ -79,7 +79,7 @@
       "label": "nov"
     },
     {
-      "count": 782,
+      "count": 920,
       "label": "dez"
     }
   ],
@@ -87,7 +87,7 @@
     "carristas": {
       "commits": 4540,
       "language": "PHP",
-      "last": "03/12"
+      "last": "04/12"
     },
     "confereai": {
       "commits": 838,
@@ -95,9 +95,9 @@
       "last": "23/10"
     },
     "nova": {
-      "commits": 1327,
+      "commits": 1369,
       "language": "TypeScript",
-      "last": "03/12"
+      "last": "04/12"
     },
     "packtrack": {
       "commits": 579,
@@ -120,6 +120,8 @@
       "last": "02/12"
     }
   },
-  "total": 23908,
-  "updated": "04/12/2026"
+  "total": 24046,
+  "updated": "04/12/2026",
+  "year": 2026,
+  "year_commits": 18859
 }
