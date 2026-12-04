@@ -64,8 +64,8 @@ class DeriveTests(unittest.TestCase):
 
     def test_carristas_sums_repos(self):
         # latest push 2026-11-30T02:00Z = 29/11 in Sao Paulo
-        self.assertEqual(self.d["projects"]["carristas"], {"commits": 65, "last": "29/11", "language": "PHP"})
-        self.assertEqual(self.d["projects"]["ticketz"], {"commits": 12, "last": "20/11", "language": "Java"})
+        self.assertEqual(self.d["projects"]["carristas"], {"commits": 65, "commits_all": 160, "last": "29/11", "language": "PHP"})
+        self.assertEqual(self.d["projects"]["ticketz"], {"commits": 12, "commits_all": 70, "last": "20/11", "language": "Java"})
         self.assertIsNone(self.d["projects"]["confereai"])
 
 
@@ -86,12 +86,13 @@ class FetchTests(unittest.TestCase):
                     "contributionsCollection": {"contributionCalendar": {"weeks": [
                         {"contributionDays": [day("2026-12-01", 2), day("2026-12-02", 0)]}]}}}}})
             self.assertIn("orderBy:{field:SIZE,direction:DESC}", body["query"])
+            self.assertIn("all:history(author:{id:$id}){totalCount}", body["query"])
             if v["name"] == "ticketz":
                 self.assertEqual(v["id"], "U1")
                 self.assertEqual(v["since"], "2025-12-02T12:00:00Z")
                 return FakeResp({"data": {"repository": {"pushedAt": "2026-11-20T10:00:00Z",
                     "primaryLanguage": {"name": "Java"}, "languages": edges(("Java", 99), ("HTML", 1)),
-                    "defaultBranchRef": {"target": {"history": {"totalCount": 7}}}}}})
+                    "defaultBranchRef": {"target": {"history": {"totalCount": 7}, "all": {"totalCount": 70}}}}}})
             if v["name"] == "PackTrack":
                 return FakeResp({"data": {"repository": {"pushedAt": "2026-11-01T10:00:00Z",
                     "primaryLanguage": None, "defaultBranchRef": None,
@@ -104,7 +105,8 @@ class FetchTests(unittest.TestCase):
         self.assertEqual(raw["calendar"], [{"date": "2026-12-01", "count": 2}, {"date": "2026-12-02", "count": 0}])
         self.assertEqual(raw["languages"], {"Java": 100, "HTML": 1, "Go": 7})  # only PROJECT_REPOS, summed
         self.assertEqual(raw["repos"]["Lucas-AV/ticketz"],
-                         {"commits": 7, "pushed_at": "2026-11-20T10:00:00Z", "language": "Java"})
+                         {"commits": 7, "commits_all": 70, "pushed_at": "2026-11-20T10:00:00Z", "language": "Java"})
+        self.assertEqual(raw["repos"]["Lucas-AV/PackTrack"]["commits_all"], 0)
         self.assertIsNone(raw["repos"]["Lucas-AV/ConfereAI"])
         self.assertEqual(len(raw["repos"]), 8)
 
@@ -202,7 +204,7 @@ class RenderTests(unittest.TestCase):
 
 
 FULL = copy.deepcopy(RAW)
-FULL["repos"] = {n: {"commits": 1, "pushed_at": "2026-11-20T10:00:00Z", "language": "Go"}
+FULL["repos"] = {n: {"commits": 1, "commits_all": 5, "pushed_at": "2026-11-20T10:00:00Z", "language": "Go"}
                  for rs in bs.PROJECT_REPOS.values() for n in rs}
 
 
@@ -262,6 +264,20 @@ class MainTests(unittest.TestCase):
                     bs.main(["--out", str(out)])
             r.assert_not_called()
             self.assertEqual(json.loads((out / "stats.json").read_text()), {"total": 5})
+
+    def test_main_writes_when_only_commits_all_changed(self):
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t)
+            today = datetime.now(timezone.utc).astimezone(bs.TZ).date()
+            d = bs.derive(FULL, today)
+            k = next(k for k, v in d["projects"].items() if v)
+            d["projects"][k]["commits_all"] -= 1
+            (out / "stats.json").write_text(json.dumps({**d, "updated": "01/01/2000"}))
+            rc, r = self.run_main(out)
+            self.assertEqual(rc, 0)
+            r.assert_called_once()
+            self.assertEqual(json.loads((out / "stats.json").read_text())["projects"][k]["commits_all"],
+                             d["projects"][k]["commits_all"] + 1)
 
     def test_main_writes_when_changed(self):
         with tempfile.TemporaryDirectory() as t:
