@@ -123,7 +123,7 @@ class FetchTests(unittest.TestCase):
 
 
 NAMES = (["banner", "months", "languages"] + [f"heading-{n}" for n in ("atividade", "ritmo", "linguagens", "projetos")]
-         + [f"kpi-{n}" for n in ("total", "streak", "longest", "active")]
+         + [f"kpi-{n}" for n in ("total", "streak", "longest", "active", "year")]
          + [f"project-{k}" for k in ("ticketz", "confereai", "carristas", "packtrack", "nova", "runic", "syntonia")])
 
 
@@ -189,6 +189,11 @@ class RenderTests(unittest.TestCase):
         for t in ("ENGENHEIRO DE SOFTWARE &amp; IA · BRASÍLIA", "Lucas Alves Vilela", "atualizado em 02/12/2026"):
             self.assertIn(t, b)
         self.assertIn("11/365", self.svg("kpi-active"))
+
+    def test_kpi_year_text(self):
+        s = self.svg("kpi-year")
+        for x in ("321 commits", "em 2026", "GITHUB"):
+            self.assertIn(x, s)
 
     def test_months_has_no_sum(self):
         m = self.svg("months")
@@ -315,8 +320,17 @@ class VariantBTests(unittest.TestCase):
 
     def test_workflow_has_write_permission_and_secret(self):
         y = (ROOT / ".github" / "workflows" / "stats.yml").read_text(encoding="utf-8")
-        for s in ("contents: write", "secrets.MY_GITHUB_TOKEN", "cron"):
+        for s in ("contents: write", "secrets.MY_GITHUB_TOKEN", 'cron: "30 */3 * * *"'):
             self.assertIn(s, y)
+
+    def test_readme_a_has_four_kpis_at_24pct(self):
+        for f in ("README.md", "variants/a.md"):
+            t = (ROOT / f).read_text(encoding="utf-8")
+            for s in ("assets/b/kpi-year.svg", "assets/b/kpi-year-light.svg"):
+                self.assertIn(s, t, f)
+            kpis = re.findall(r'<img src="assets/[ab]/kpi-[\w-]+\.svg" width="(\d+%)"', t)
+            self.assertEqual(kpis, ["24%"] * 4, f)
+            self.assertNotIn("4º destaque", t, f)
 
 
 if __name__ == "__main__":

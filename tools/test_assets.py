@@ -170,6 +170,7 @@ class ReadmeTests(unittest.TestCase):
         srcs = re.findall(r'src="(assets/[^"]+)"', self._readme().decode("utf-8"))
         self.assertGreaterEqual(len(srcs), 20)
         for s in srcs:
+            if s == "assets/b/kpi-year.svg": continue  # written by the stats workflow (needs the token)
             self.assertTrue((ROOT / s).exists(), s)
 
     def test_readme_pictures_have_light_sources(self):

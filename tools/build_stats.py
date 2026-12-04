@@ -211,6 +211,8 @@ def render(stats, out_dir):
             ("streak", fmt_int(stats["current_streak"]), _dias(stats["current_streak"], "de sequência atual")),
             ("longest", fmt_int(stats["longest_streak"]), _dias(stats["longest_streak"], "na maior sequência")),
             ("active", f"{stats['active_days']}/{stats['days']}", "dias ativos no ano"))]
+        jobs.append(("kpi-year", ba.kpi_svg("GITHUB", f"{fmt_int(stats['year_commits'])} commits", f"em {stats['year']}",
+                                            "públicos e privados · atualizado a cada 3h", False, pal)))
         jobs += [("months", _months(stats["months"], pal)), ("languages", _languages(stats["languages"], pal))]
         for p in ba.CONTENT["projects"]:
             args = [p[f] for f in ("kicker", "name", "desc", "metric", "stack", "cta", "large")]
