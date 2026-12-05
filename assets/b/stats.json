@@ -1,27 +1,27 @@
 {
   "active_days": 299,
-  "current_streak": 32,
+  "current_streak": 33,
   "days": 365,
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 24.2
+      "pct": 24.5
     },
     {
       "name": "JavaScript",
-      "pct": 22.7
+      "pct": 22.6
     },
     {
       "name": "Vue",
-      "pct": 22.7
+      "pct": 22.6
     },
     {
       "name": "PHP",
-      "pct": 20.4
+      "pct": 20.3
     },
     {
       "name": "Python",
-      "pct": 7.5
+      "pct": 7.4
     },
     {
       "name": "Java",
@@ -79,7 +79,7 @@
       "label": "nov"
     },
     {
-      "count": 1114,
+      "count": 1279,
       "label": "dez"
     }
   ],
@@ -97,10 +97,10 @@
       "last": "23/10"
     },
     "nova": {
-      "commits": 1421,
-      "commits_all": 1421,
+      "commits": 1471,
+      "commits_all": 1471,
       "language": "TypeScript",
-      "last": "04/12"
+      "last": "05/12"
     },
     "packtrack": {
       "commits": 579,
@@ -109,10 +109,10 @@
       "last": "23/11"
     },
     "runic": {
-      "commits": 1203,
-      "commits_all": 1203,
+      "commits": 1205,
+      "commits_all": 1205,
       "language": "JavaScript",
-      "last": "16/11"
+      "last": "05/12"
     },
     "syntonia": {
       "commits": 396,
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 24240,
-  "updated": "04/12/2026"
+  "total": 24398,
+  "updated": "05/12/2026"
 }
