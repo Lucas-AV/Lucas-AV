@@ -5,19 +5,19 @@
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 24.4
+      "pct": 24.2
     },
     {
       "name": "JavaScript",
-      "pct": 22.9
+      "pct": 22.7
     },
     {
       "name": "Vue",
-      "pct": 22.9
+      "pct": 22.7
     },
     {
       "name": "PHP",
-      "pct": 19.7
+      "pct": 20.4
     },
     {
       "name": "Python",
@@ -79,7 +79,7 @@
       "label": "nov"
     },
     {
-      "count": 1080,
+      "count": 1114,
       "label": "dez"
     }
   ],
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 24206,
+  "total": 24240,
   "updated": "04/12/2026"
 }
