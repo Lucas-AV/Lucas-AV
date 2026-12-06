@@ -1,11 +1,11 @@
 {
-  "active_days": 299,
+  "active_days": 298,
   "current_streak": 33,
   "days": 365,
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 24.5
+      "pct": 24.6
     },
     {
       "name": "JavaScript",
@@ -17,7 +17,7 @@
     },
     {
       "name": "PHP",
-      "pct": 20.3
+      "pct": 20.2
     },
     {
       "name": "Python",
@@ -25,7 +25,7 @@
     },
     {
       "name": "Java",
-      "pct": 1.7
+      "pct": 1.6
     },
     {
       "name": "Outras",
@@ -79,7 +79,7 @@
       "label": "nov"
     },
     {
-      "count": 1375,
+      "count": 1408,
       "label": "dez"
     }
   ],
@@ -97,8 +97,8 @@
       "last": "23/10"
     },
     "nova": {
-      "commits": 1471,
-      "commits_all": 1471,
+      "commits": 1485,
+      "commits_all": 1485,
       "language": "TypeScript",
       "last": "05/12"
     },
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 24494,
-  "updated": "05/12/2026"
+  "total": 24521,
+  "updated": "06/12/2026"
 }
