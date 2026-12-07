@@ -8,12 +8,12 @@
       "pct": 24.5
     },
     {
-      "name": "JavaScript",
+      "name": "Vue",
       "pct": 22.6
     },
     {
-      "name": "Vue",
-      "pct": 22.6
+      "name": "JavaScript",
+      "pct": 22.5
     },
     {
       "name": "PHP",
@@ -88,7 +88,7 @@
       "commits": 4532,
       "commits_all": 5959,
       "language": "PHP",
-      "last": "06/12"
+      "last": "07/12"
     },
     "confereai": {
       "commits": 838,
@@ -128,5 +128,5 @@
     }
   },
   "total": 24533,
-  "updated": "06/12/2026"
+  "updated": "07/12/2026"
 }
