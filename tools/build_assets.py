@@ -40,22 +40,6 @@ CONTENT["projects"] = [
          metric=c["metric"], stack=c["stack"], cta=c.get("cta"), link=c["url"], large="width" not in c)
     for c in json.loads((ROOT / "tools" / "project-cards.json").read_text(encoding="utf-8"))["cards"]
 ]
-CONTENT["timeline"] = [
-    {"role": "Residente em IA", "org": "Instituto Eldorado · LabLivre UnB", "date": "ago 2026 – atual",
-     "desc": "ConfereAI e SyntonIA, em equipe, com entregas avaliadas."},
-    {"role": "Desenvolvedor Full Stack", "org": "Carristas", "date": "ago 2025 – atual",
-     "desc": "ERP em produção: 434 tasks, NF-e e regras fiscais, 253 correções em legado."},
-    {"role": "Dev APEX & PL/SQL (estágio)", "org": "ANTAQ", "date": "jul 2024 – ago 2025",
-     "desc": "Monitoramento do tráfego aquaviário federal com dashboards em tempo real."},
-]
-CONTENT["stack"] = [
-    ("Backend", "PHP · Laravel · Java · Spring Boot · Node.js · Python · FastAPI"),
-    ("Frontend", "Vue 3 · Angular · React · TypeScript · Tailwind · Three.js"),
-    ("Dados", "PostgreSQL · MySQL · Oracle PL/SQL · Redis · RabbitMQ"),
-    ("IA", "Claude API · Ollama · MCP · agentes e subagentes · RAG"),
-    ("Infra", "Docker · AWS · GitHub Actions · GitLab CI · Pest · Vitest"),
-    ("Mobile & jogos", "Flutter · React Native · Swift · Godot 4"),
-]
 CONTENT["about"] = ("Construo sistemas web do banco de dados à interface e uso agentes de IA todos os dias "
                     "(Claude Code, Codex, Antigravity), com skills e servidores MCP próprios. Inglês avançado (C1).")
 CONTENT["cta"] = {"title": "Vamos conversar?", "sub": "Aberto a vagas em engenharia de software e IA."}
@@ -169,30 +153,6 @@ def project_svg(kicker, name, desc, metric, stack, cta, large, pal):
     return card_svg(w, h, body, kicker + name + desc + metric + stack + (cta or ""), pal)
 
 
-def timeline_svg(items, pal):
-    rh, h = 84, 28 + 84 * len(items)
-    body = f'<line x1="32" y1="32" x2="32" y2="{32 + rh * (len(items) - 1)}" stroke="{pal["border"]}" stroke-width="2"/>'
-    txt = ""
-    for i, it in enumerate(items):
-        y = 38 + rh * i
-        body += (f'<circle cx="32" cy="{y - 6}" r="10" fill="{pal["accent"]}" fill-opacity=".16"/>'
-                 f'<circle cx="32" cy="{y - 6}" r="5" fill="{pal["accent"]}"/>')
-        body += _t(60, y, it["role"], "Fraunces", 19, pal["ink"])
-        body += _t(60, y + 20, it["org"], "Inter", 12, pal["accent"], 500)
-        body += _t(60, y + 40, it["desc"], "Inter", 12.5, pal["dim"])
-        body += _t(816, y, it["date"], "Inter", 11.5, pal["faint"], 400, ' text-anchor="end"')
-        txt += "".join(it.values())
-    return card_svg(840, h, body, txt, pal)
-
-
-def stack_svg(rows, pal):
-    body = "".join(
-        _t(28, 38 + 34 * i, k.upper(), "Inter", 10, pal["faint"], 500, ' letter-spacing="0.16em"') + _t(190, 38 + 34 * i, v, "Inter", 13.5, pal["ink"])
-        for i, (k, v) in enumerate(rows)
-    )
-    return card_svg(840, 32 + 34 * len(rows), body, "".join(k.upper() + v for k, v in rows), pal)
-
-
 def cta_svg(pal):
     c = CONTENT["cta"]
     return (
@@ -230,8 +190,7 @@ def build(out_dir: Path) -> list:
     for suffix, pal in (("", DARK), ("-light", LIGHT)):
         jobs = [(p["file"], pill_svg(p["label"], p["primary"], pal)) for p in CONTENT["pills"]]
         jobs += [(k["file"], kpi_svg(k["source"], k["value"], k["label"], k["desc"], k["residency"], pal)) for k in CONTENT["kpis"]]
-        jobs += [("timeline", timeline_svg(CONTENT["timeline"], pal)), ("stack", stack_svg(CONTENT["stack"], pal)),
-                 ("about", about_svg(CONTENT["about"], pal)), ("cta", cta_svg(pal))]
+        jobs += [("about", about_svg(CONTENT["about"], pal)), ("cta", cta_svg(pal))]
         jobs += [(f"heading-{n}", heading_svg(t, pal)) for n, t in (("projetos", "Projetos"), ("trajetoria", "Trajetória"), ("stack", "Stack"))]
         for name, svg in jobs:
             p = out_dir / f"{name}{suffix}.svg"
