@@ -4,7 +4,6 @@ Para trocar a ativa: `cp variants/<x>.md README.md`.
 Os assets de cada variante ficam em `assets/<x>/`.
 C (polir o atual) é markdown puro com badges do shields.io, sem assets próprios.
 Para regenerar os SVGs: `python tools/build_assets.py`.
-Os cards de projeto da A (`assets/a/project-*.svg`) vêm do [readme-card-studio](https://github.com/Lucas-AV/readme-card-studio-skill): edite `tools/project-cards.json` e rode `node <skill>/scripts/build.mjs tools/project-cards.json --out .`. Os textos desse arquivo também alimentam a B.
 Regenerar reescreve todos os SVGs (os bytes do subset de fonte não são estáveis): ruído de diff esperado.
 A gravação do hero está em `tools/hero/README.md`.
 B (painel de atividade) atualiza diariamente via `.github/workflows/stats.yml`, que roda `python -m tools.build_stats --out assets/b`.

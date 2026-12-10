@@ -5,7 +5,9 @@ from tools.build_assets import CONTENT, DARK, DESC_WRAP, LIGHT, ROOT, build, cta
 
 WANT = {"pill-portfolio", "pill-cv", "pill-linkedin", "pill-email",
         "kpi-carristas-tasks", "kpi-confereai", "kpi-carristas-api"}
-WANT_A2 = {"timeline", "stack", "cta", "about", "heading-projetos", "heading-trajetoria", "heading-stack"}
+WANT_A2 = {f"project-{k}" for k in ("ticketz", "confereai", "carristas", "packtrack", "nova", "runic", "syntonia",
+                                  "autodoc", "klipper", "alertarua", "lifekeeper", "hackatrack", "mymusic")} | {
+    "timeline", "stack", "cta", "about", "heading-projetos", "heading-trajetoria", "heading-stack"}
 
 
 def cmaps(css):
@@ -41,14 +43,6 @@ class AssetTests(unittest.TestCase):
         for k in CONTENT["projects"]:
             self.assertLessEqual(len(k["desc"]), 110, k["key"])
             self.assertLessEqual(len(wrap(k["desc"], 52 if k["large"] else 34)), 3, k["key"])
-
-    def test_animated_project_cards_exist_and_are_used(self):
-        readme = (ROOT / "variants" / "a.md").read_text(encoding="utf-8")
-        for k in CONTENT["projects"]:
-            for name in (f'{k["file"]}.svg', f'{k["file"]}-light.svg'):
-                svg = (ROOT / "assets" / "a" / name).read_text(encoding="utf-8")
-                self.assertIn("@media (prefers-reduced-motion:no-preference)", svg, name)
-                self.assertIn(f"assets/a/{name}", readme)
 
     def test_private_projects_link_to_portfolio(self):
         links = {k["key"]: k["link"] for k in CONTENT["projects"]}
