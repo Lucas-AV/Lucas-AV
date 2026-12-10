@@ -76,14 +76,26 @@
 <summary><b>Mais projetos</b></summary>
 <br>
 
-| Projeto | Stack | O que é |
-| :--- | :--- | :--- |
-| **Autodocumentação de Projetos** | n8n · OpenClaw · IA local | Lê o histórico do Git e envia por e-mail, toda terça, o resumo semanal de cada projeto (changelog, adições, remoções, pendências). |
-| **Unified Klipper Control** | Flutter · Python · Raspberry Pi | Painel mobile para monitorar e controlar várias impressoras 3D Klipper, com câmera ao vivo. |
-| **AlertaRua** | React Native · TypeScript · GitLab CI/CD | **[TCC]** Monitoramento e alerta antecipado de alagamentos urbanos, em equipe de 6. |
-| **LifeKeeper** | Flutter · Firebase | Utilitário para board games publicado na **Google Play Store**. |
-| **HackaTrack** | Swift · SwiftUI · Arduino · NFC | App iOS nativo com NFC e Arduino para check-in de equipamentos (HackaTruck · Instituto Eldorado). |
-| **MyMusic** | Flutter · Spotify API · YouTube API | App que integra as APIs oficiais do Spotify e do YouTube. |
+<p align="center">
+<a href="https://lucas-av.github.io"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/project-autodoc-light.svg">
+<img src="assets/a/project-autodoc.svg" width="32%" alt="Autodocumentação de Projetos: resumo semanal do Git por e-mail, com n8n e IA local"></picture></a>
+<a href="https://lucas-av.github.io"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/project-klipper-light.svg">
+<img src="assets/a/project-klipper.svg" width="32%" alt="Unified Klipper Control: painel mobile para impressoras 3D Klipper"></picture></a>
+<a href="https://lucas-av.github.io"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/project-alertarua-light.svg">
+<img src="assets/a/project-alertarua.svg" width="32%" alt="AlertaRua: TCC, alerta antecipado de alagamentos urbanos"></picture></a>
+<a href="https://lucas-av.github.io"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/project-lifekeeper-light.svg">
+<img src="assets/a/project-lifekeeper.svg" width="32%" alt="LifeKeeper: utilitário para board games na Google Play Store"></picture></a>
+<a href="https://lucas-av.github.io"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/project-hackatrack-light.svg">
+<img src="assets/a/project-hackatrack.svg" width="32%" alt="HackaTrack: app iOS com NFC e Arduino para check-in de equipamentos"></picture></a>
+<a href="https://lucas-av.github.io"><picture>
+<source media="(prefers-color-scheme: light)" srcset="assets/a/project-mymusic-light.svg">
+<img src="assets/a/project-mymusic.svg" width="32%" alt="MyMusic: integra as APIs do Spotify e do YouTube"></picture></a>
+</p>
 
 </details>
 

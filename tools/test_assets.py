@@ -5,7 +5,8 @@ from tools.build_assets import CONTENT, DARK, DESC_WRAP, LIGHT, ROOT, build, cta
 
 WANT = {"pill-portfolio", "pill-cv", "pill-linkedin", "pill-email",
         "kpi-carristas-tasks", "kpi-confereai", "kpi-carristas-api"}
-WANT_A2 = {f"project-{k}" for k in ("ticketz", "confereai", "carristas", "packtrack", "nova", "runic", "syntonia")} | {
+WANT_A2 = {f"project-{k}" for k in ("ticketz", "confereai", "carristas", "packtrack", "nova", "runic", "syntonia",
+                                  "autodoc", "klipper", "alertarua", "lifekeeper", "hackatrack", "mymusic")} | {
     "timeline", "stack", "cta", "about", "heading-projetos", "heading-trajetoria", "heading-stack"}
 
 
