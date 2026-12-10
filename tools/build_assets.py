@@ -1,5 +1,5 @@
 """Generate the self-contained SVG assets for the GitHub profile README (variant A)."""
-import base64, io, json, sys
+import base64, io, sys
 from functools import lru_cache
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -34,11 +34,54 @@ CONTENT = {
     ],
 }
 
-# Variant A draws these with readme-card-studio (see VARIANTS.md); B draws them here with live numbers. Same text for both.
+PORTFOLIO = "https://lucas-av.github.io"
+_P = [
+    ("ticketz", "SAAS AUTORAL", "Ticketz", "Sugestões de clientes viram cards do JIRA: widget embutível, triagem com IA, multi-tenant e Stripe.",
+     "530+ testes · CI em 4 jobs", "Java 21 · Spring Boot 3 · Angular 18 · PostgreSQL · RabbitMQ", "Demo ao vivo ↗", "https://lucas-av.github.io/ticketz/", True),
+    ("confereai", "RESIDÊNCIA EM IA", "ConfereAI", "Investiga notícias com o usuário e devolve uma Matriz de Confiança com evidência por critério.",
+     "~975 testes · LLM local", "Python · FastAPI · Ollama · extensão Chrome/Firefox", "Docs ↗", "https://lucas-av.github.io/ConfereAI/", True),
+    ("carristas", "PRODUÇÃO COMERCIAL", "Carristas ERP", "ERP automotivo: ordens de serviço, finanças, NF-e e estoque, em uso por clientes reais.",
+     "527 endpoints · NF-e", "PHP · Laravel · Vue 3 · MySQL · AWS", "Ver no portfólio ↗", PORTFOLIO, True),
+    ("packtrack", "SOLO EM 14 DIAS", "PackTrack", "Rastreamento de encomendas com avisos por WhatsApp, Telegram, Discord e e-mail, em tempo real.",
+     "125 endpoints · 14 dias", "Laravel · Vue 3 · WebSockets", "Página ↗", "https://lucas-av.github.io/packtrack/", True),
+    ("nova", "AUTORAL · PRIVADO", "Nova Workspace", "Quadro infinito com vários agentes de IA, terminais e notas lado a lado.",
+     "486 commits · v0.7", "Electron · TypeScript", None, PORTFOLIO, False),
+    ("runic", "AUTORAL · PRIVADO", "Runic", "Criar jogos em Godot com agentes de IA: servidor MCP e skills próprias.",
+     "1.200+ commits · 12 skills", "Electron · Godot 4 · MCP", None, PORTFOLIO, False),
+    ("syntonia", "RESIDÊNCIA EM IA", "SyntonIA", "Recomendação musical conversacional: LLM entende o pedido, KNN escolhe as faixas.",
+     "128.830 faixas · 118 gêneros", "Python · Pandas · scikit-learn", "Docs ↗", "https://lucas-av.github.io/SyntonIA/", False),
+    # "Mais projetos" (inside <details>): same small card
+    ("autodoc", "AUTOMAÇÃO · IA LOCAL", "Autodocumentação", "Lê o histórico do Git e envia por e-mail o resumo semanal de cada projeto.",
+     "Toda terça, automático", "n8n · OpenClaw · IA local", None, PORTFOLIO, False),
+    ("klipper", "IOT · IMPRESSÃO 3D", "Unified Klipper Control", "Painel mobile para monitorar e controlar várias impressoras 3D Klipper.",
+     "Câmera ao vivo", "Flutter · Python · Raspberry Pi", None, PORTFOLIO, False),
+    ("alertarua", "TCC", "AlertaRua", "Monitoramento e alerta antecipado de alagamentos urbanos.",
+     "Equipe de 6", "React Native · TypeScript · GitLab CI/CD", None, PORTFOLIO, False),
+    ("lifekeeper", "APP PUBLICADO", "LifeKeeper", "Utilitário para partidas de board games, com até 6 jogadores.",
+     "Google Play Store", "Flutter · Firebase", None, PORTFOLIO, False),
+    ("hackatrack", "HACKATRUCK · ELDORADO", "HackaTrack", "App iOS nativo para check-in de equipamentos por aproximação.",
+     "NFC + Arduino", "Swift · SwiftUI · Arduino · NFC", None, PORTFOLIO, False),
+    ("mymusic", "INTEGRAÇÃO DE APIS", "MyMusic", "App que integra as APIs oficiais do Spotify e do YouTube.",
+     "Spotify + YouTube", "Flutter · Spotify API · YouTube API", None, PORTFOLIO, False),
+]
 CONTENT["projects"] = [
-    dict(key=c["file"].removeprefix("project-"), file=c["file"], kicker=c["kicker"], name=c["title"], desc=c["desc"],
-         metric=c["metric"], stack=c["stack"], cta=c.get("cta"), link=c["url"], large="width" not in c)
-    for c in json.loads((ROOT / "tools" / "project-cards.json").read_text(encoding="utf-8"))["cards"]
+    dict(zip(("key", "kicker", "name", "desc", "metric", "stack", "cta", "link", "large"), r), file=f"project-{r[0]}") for r in _P
+]
+CONTENT["timeline"] = [
+    {"role": "Residente em IA", "org": "Instituto Eldorado · LabLivre UnB", "date": "ago 2026 – atual",
+     "desc": "ConfereAI e SyntonIA, em equipe, com entregas avaliadas."},
+    {"role": "Desenvolvedor Full Stack", "org": "Carristas", "date": "ago 2025 – atual",
+     "desc": "ERP em produção: 434 tasks, NF-e e regras fiscais, 253 correções em legado."},
+    {"role": "Dev APEX & PL/SQL (estágio)", "org": "ANTAQ", "date": "jul 2024 – ago 2025",
+     "desc": "Monitoramento do tráfego aquaviário federal com dashboards em tempo real."},
+]
+CONTENT["stack"] = [
+    ("Backend", "PHP · Laravel · Java · Spring Boot · Node.js · Python · FastAPI"),
+    ("Frontend", "Vue 3 · Angular · React · TypeScript · Tailwind · Three.js"),
+    ("Dados", "PostgreSQL · MySQL · Oracle PL/SQL · Redis · RabbitMQ"),
+    ("IA", "Claude API · Ollama · MCP · agentes e subagentes · RAG"),
+    ("Infra", "Docker · AWS · GitHub Actions · GitLab CI · Pest · Vitest"),
+    ("Mobile & jogos", "Flutter · React Native · Swift · Godot 4"),
 ]
 CONTENT["about"] = ("Construo sistemas web do banco de dados à interface e uso agentes de IA todos os dias "
                     "(Claude Code, Codex, Antigravity), com skills e servidores MCP próprios. Inglês avançado (C1).")
@@ -153,6 +196,30 @@ def project_svg(kicker, name, desc, metric, stack, cta, large, pal):
     return card_svg(w, h, body, kicker + name + desc + metric + stack + (cta or ""), pal)
 
 
+def timeline_svg(items, pal):
+    rh, h = 84, 28 + 84 * len(items)
+    body = f'<line x1="32" y1="32" x2="32" y2="{32 + rh * (len(items) - 1)}" stroke="{pal["border"]}" stroke-width="2"/>'
+    txt = ""
+    for i, it in enumerate(items):
+        y = 38 + rh * i
+        body += (f'<circle cx="32" cy="{y - 6}" r="10" fill="{pal["accent"]}" fill-opacity=".16"/>'
+                 f'<circle cx="32" cy="{y - 6}" r="5" fill="{pal["accent"]}"/>')
+        body += _t(60, y, it["role"], "Fraunces", 19, pal["ink"])
+        body += _t(60, y + 20, it["org"], "Inter", 12, pal["accent"], 500)
+        body += _t(60, y + 40, it["desc"], "Inter", 12.5, pal["dim"])
+        body += _t(816, y, it["date"], "Inter", 11.5, pal["faint"], 400, ' text-anchor="end"')
+        txt += "".join(it.values())
+    return card_svg(840, h, body, txt, pal)
+
+
+def stack_svg(rows, pal):
+    body = "".join(
+        _t(28, 38 + 34 * i, k.upper(), "Inter", 10, pal["faint"], 500, ' letter-spacing="0.16em"') + _t(190, 38 + 34 * i, v, "Inter", 13.5, pal["ink"])
+        for i, (k, v) in enumerate(rows)
+    )
+    return card_svg(840, 32 + 34 * len(rows), body, "".join(k.upper() + v for k, v in rows), pal)
+
+
 def cta_svg(pal):
     c = CONTENT["cta"]
     return (
@@ -190,7 +257,9 @@ def build(out_dir: Path) -> list:
     for suffix, pal in (("", DARK), ("-light", LIGHT)):
         jobs = [(p["file"], pill_svg(p["label"], p["primary"], pal)) for p in CONTENT["pills"]]
         jobs += [(k["file"], kpi_svg(k["source"], k["value"], k["label"], k["desc"], k["residency"], pal)) for k in CONTENT["kpis"]]
-        jobs += [("about", about_svg(CONTENT["about"], pal)), ("cta", cta_svg(pal))]
+        jobs += [(k["file"], project_svg(*(k[f] for f in ("kicker", "name", "desc", "metric", "stack", "cta", "large")), pal)) for k in CONTENT["projects"]]
+        jobs += [("timeline", timeline_svg(CONTENT["timeline"], pal)), ("stack", stack_svg(CONTENT["stack"], pal)),
+                 ("about", about_svg(CONTENT["about"], pal)), ("cta", cta_svg(pal))]
         jobs += [(f"heading-{n}", heading_svg(t, pal)) for n, t in (("projetos", "Projetos"), ("trajetoria", "Trajetória"), ("stack", "Stack"))]
         for name, svg in jobs:
             p = out_dir / f"{name}{suffix}.svg"

@@ -5,7 +5,9 @@ from tools.build_assets import CONTENT, DARK, DESC_WRAP, LIGHT, ROOT, build, cta
 
 WANT = {"pill-portfolio", "pill-cv", "pill-linkedin", "pill-email",
         "kpi-carristas-tasks", "kpi-confereai", "kpi-carristas-api"}
-WANT_A2 = {"cta", "about", "heading-projetos", "heading-trajetoria", "heading-stack"}
+WANT_A2 = {f"project-{k}" for k in ("ticketz", "confereai", "carristas", "packtrack", "nova", "runic", "syntonia",
+                                  "autodoc", "klipper", "alertarua", "lifekeeper", "hackatrack", "mymusic")} | {
+    "timeline", "stack", "cta", "about", "heading-projetos", "heading-trajetoria", "heading-stack"}
 
 
 def cmaps(css):
@@ -42,14 +44,6 @@ class AssetTests(unittest.TestCase):
             self.assertLessEqual(len(k["desc"]), 110, k["key"])
             self.assertLessEqual(len(wrap(k["desc"], 52 if k["large"] else 34)), 3, k["key"])
 
-    def test_animated_cards_exist_and_are_used(self):
-        readme = (ROOT / "variants" / "a.md").read_text(encoding="utf-8")
-        for file in [k["file"] for k in CONTENT["projects"]] + ["timeline", "stack"]:
-            for name in (f"{file}.svg", f"{file}-light.svg"):
-                svg = (ROOT / "assets" / "a" / name).read_text(encoding="utf-8")
-                self.assertIn("@media (prefers-reduced-motion:no-preference)", svg, name)
-                self.assertIn(f"assets/a/{name}", readme)
-
     def test_private_projects_link_to_portfolio(self):
         links = {k["key"]: k["link"] for k in CONTENT["projects"]}
         for key in ("nova", "runic", "carristas"):
@@ -69,7 +63,7 @@ class AssetTests(unittest.TestCase):
         for p in self.paths:
             pal = LIGHT if p.stem.endswith("-light") else DARK
             base = p.stem.removesuffix("-light")
-            if base.startswith(("kpi-", "project-")) or base in ("about", "cta"):
+            if base.startswith(("kpi-", "project-")) or base in ("timeline", "stack", "about", "cta"):
                 self.assertIn(f'fill="{pal["card"]}"', self._first_rect(p), p.name)
             elif base.startswith("heading-"):
                 self.assertIn(f'fill="{pal["page"]}"', self._first_rect(p), p.name)
@@ -92,7 +86,7 @@ class AssetTests(unittest.TestCase):
     def test_dark_variants_use_github_dark(self):
         self.assertEqual((DARK["card"], DARK["page"]), ("#161b22", "#0d1117"))
         for p in self.paths:
-            if p.stem in ("kpi-confereai", "about"):
+            if p.stem in ("kpi-confereai", "timeline", "about"):
                 self.assertIn('fill="#161b22"', self._first_rect(p))
             elif p.stem.startswith("heading-") and not p.stem.endswith("-light"):
                 self.assertIn('fill="#0d1117"', self._first_rect(p))
