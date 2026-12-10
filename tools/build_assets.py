@@ -50,6 +50,19 @@ _P = [
      "1.200+ commits · 12 skills", "Electron · Godot 4 · MCP", None, PORTFOLIO, False),
     ("syntonia", "RESIDÊNCIA EM IA", "SyntonIA", "Recomendação musical conversacional: LLM entende o pedido, KNN escolhe as faixas.",
      "128.830 faixas · 118 gêneros", "Python · Pandas · scikit-learn", "Docs ↗", "https://lucas-av.github.io/SyntonIA/", False),
+    # "Mais projetos" (inside <details>): same small card
+    ("autodoc", "AUTOMAÇÃO · IA LOCAL", "Autodocumentação", "Lê o histórico do Git e envia por e-mail o resumo semanal de cada projeto.",
+     "Toda terça, automático", "n8n · OpenClaw · IA local", None, PORTFOLIO, False),
+    ("klipper", "IOT · IMPRESSÃO 3D", "Unified Klipper Control", "Painel mobile para monitorar e controlar várias impressoras 3D Klipper.",
+     "Câmera ao vivo", "Flutter · Python · Raspberry Pi", None, PORTFOLIO, False),
+    ("alertarua", "TCC", "AlertaRua", "Monitoramento e alerta antecipado de alagamentos urbanos.",
+     "Equipe de 6", "React Native · TypeScript · GitLab CI/CD", None, PORTFOLIO, False),
+    ("lifekeeper", "APP PUBLICADO", "LifeKeeper", "Utilitário para partidas de board games, com até 6 jogadores.",
+     "Google Play Store", "Flutter · Firebase", None, PORTFOLIO, False),
+    ("hackatrack", "HACKATRUCK · ELDORADO", "HackaTrack", "App iOS nativo para check-in de equipamentos por aproximação.",
+     "NFC + Arduino", "Swift · SwiftUI · Arduino · NFC", None, PORTFOLIO, False),
+    ("mymusic", "INTEGRAÇÃO DE APIS", "MyMusic", "App que integra as APIs oficiais do Spotify e do YouTube.",
+     "Spotify + YouTube", "Flutter · Spotify API · YouTube API", None, PORTFOLIO, False),
 ]
 CONTENT["projects"] = [
     dict(zip(("key", "kicker", "name", "desc", "metric", "stack", "cta", "link", "large"), r), file=f"project-{r[0]}") for r in _P
