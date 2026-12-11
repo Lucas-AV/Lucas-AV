@@ -1,19 +1,19 @@
 {
-  "active_days": 301,
+  "active_days": 300,
   "current_streak": 38,
   "days": 365,
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 25.7
+      "pct": 25.9
     },
     {
       "name": "Vue",
-      "pct": 22.4
+      "pct": 22.3
     },
     {
       "name": "JavaScript",
-      "pct": 22.0
+      "pct": 21.9
     },
     {
       "name": "PHP",
@@ -79,7 +79,7 @@
       "label": "nov"
     },
     {
-      "count": 2231,
+      "count": 2380,
       "label": "dez"
     }
   ],
@@ -97,8 +97,8 @@
       "last": "23/10"
     },
     "nova": {
-      "commits": 1635,
-      "commits_all": 1635,
+      "commits": 1668,
+      "commits_all": 1668,
       "language": "TypeScript",
       "last": "10/12"
     },
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 25323,
-  "updated": "10/12/2026"
+  "total": 25462,
+  "updated": "11/12/2026"
 }
