@@ -1,6 +1,6 @@
 {
   "active_days": 301,
-  "current_streak": 39,
+  "current_streak": 40,
   "days": 365,
   "languages": [
     {
@@ -79,16 +79,16 @@
       "label": "nov"
     },
     {
-      "count": 2399,
+      "count": 2421,
       "label": "dez"
     }
   ],
   "projects": {
     "carristas": {
-      "commits": 4584,
-      "commits_all": 6045,
+      "commits": 4583,
+      "commits_all": 6049,
       "language": "PHP",
-      "last": "11/12"
+      "last": "12/12"
     },
     "confereai": {
       "commits": 838,
@@ -97,10 +97,10 @@
       "last": "23/10"
     },
     "nova": {
-      "commits": 1668,
-      "commits_all": 1668,
+      "commits": 1683,
+      "commits_all": 1683,
       "language": "TypeScript",
-      "last": "10/12"
+      "last": "12/12"
     },
     "packtrack": {
       "commits": 579,
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 25481,
-  "updated": "11/12/2026"
+  "total": 25491,
+  "updated": "12/12/2026"
 }
