@@ -1,11 +1,11 @@
 {
-  "active_days": 302,
+  "active_days": 301,
   "current_streak": 46,
   "days": 365,
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 26.5
+      "pct": 26.4
     },
     {
       "name": "Vue",
@@ -21,7 +21,7 @@
     },
     {
       "name": "Python",
-      "pct": 7.0
+      "pct": 6.9
     },
     {
       "name": "Java",
@@ -79,14 +79,14 @@
       "label": "nov"
     },
     {
-      "count": 2882,
+      "count": 2904,
       "label": "dez"
     }
   ],
   "projects": {
     "carristas": {
-      "commits": 4559,
-      "commits_all": 6152,
+      "commits": 4580,
+      "commits_all": 6173,
       "language": "PHP",
       "last": "18/12"
     },
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 26383,
-  "updated": "18/12/2026"
+  "total": 26400,
+  "updated": "19/12/2026"
 }
