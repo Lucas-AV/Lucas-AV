@@ -1,5 +1,5 @@
 {
-  "active_days": 302,
+  "active_days": 301,
   "current_streak": 47,
   "days": 365,
   "languages": [
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 26407,
-  "updated": "19/12/2026"
+  "total": 26406,
+  "updated": "20/12/2026"
 }
