@@ -5,7 +5,7 @@
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 26.4
+      "pct": 26.5
     },
     {
       "name": "Vue",
@@ -79,7 +79,7 @@
       "label": "nov"
     },
     {
-      "count": 2918,
+      "count": 2927,
       "label": "dez"
     }
   ],
@@ -97,10 +97,10 @@
       "last": "23/10"
     },
     "nova": {
-      "commits": 1890,
-      "commits_all": 1890,
+      "commits": 1898,
+      "commits_all": 1898,
       "language": "TypeScript",
-      "last": "18/12"
+      "last": "20/12"
     },
     "packtrack": {
       "commits": 579,
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 26413,
+  "total": 26422,
   "updated": "20/12/2026"
 }
