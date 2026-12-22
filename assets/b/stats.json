@@ -1,27 +1,27 @@
 {
-  "active_days": 303,
+  "active_days": 302,
   "current_streak": 49,
   "days": 365,
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 26.7
+      "pct": 26.5
     },
     {
       "name": "Vue",
-      "pct": 21.9
-    },
-    {
-      "name": "JavaScript",
-      "pct": 21.2
+      "pct": 22.2
     },
     {
       "name": "PHP",
-      "pct": 20.9
+      "pct": 21.1
+    },
+    {
+      "name": "JavaScript",
+      "pct": 21.0
     },
     {
       "name": "Python",
-      "pct": 6.9
+      "pct": 6.8
     },
     {
       "name": "Java",
@@ -88,7 +88,7 @@
       "commits": 4598,
       "commits_all": 6191,
       "language": "PHP",
-      "last": "21/12"
+      "last": "22/12"
     },
     "confereai": {
       "commits": 838,
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 26537,
-  "updated": "21/12/2026"
+  "total": 26502,
+  "updated": "22/12/2026"
 }
