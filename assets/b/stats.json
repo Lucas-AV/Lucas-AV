@@ -17,7 +17,7 @@
     },
     {
       "name": "PHP",
-      "pct": 20.8
+      "pct": 20.9
     },
     {
       "name": "Python",
@@ -79,14 +79,14 @@
       "label": "nov"
     },
     {
-      "count": 3019,
+      "count": 3042,
       "label": "dez"
     }
   ],
   "projects": {
     "carristas": {
-      "commits": 4586,
-      "commits_all": 6179,
+      "commits": 4598,
+      "commits_all": 6191,
       "language": "PHP",
       "last": "21/12"
     },
@@ -97,8 +97,8 @@
       "last": "23/10"
     },
     "nova": {
-      "commits": 1935,
-      "commits_all": 1935,
+      "commits": 1945,
+      "commits_all": 1945,
       "language": "TypeScript",
       "last": "21/12"
     },
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 26514,
+  "total": 26537,
   "updated": "21/12/2026"
 }
