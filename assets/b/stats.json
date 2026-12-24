@@ -5,23 +5,23 @@
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 26.6
+      "pct": 27.0
     },
     {
       "name": "Vue",
-      "pct": 22.1
+      "pct": 21.9
     },
     {
       "name": "PHP",
-      "pct": 21.0
+      "pct": 20.9
     },
     {
       "name": "JavaScript",
-      "pct": 21.0
+      "pct": 20.9
     },
     {
       "name": "Python",
-      "pct": 7.0
+      "pct": 6.9
     },
     {
       "name": "Java",
@@ -79,7 +79,7 @@
       "label": "nov"
     },
     {
-      "count": 3291,
+      "count": 3385,
       "label": "dez"
     }
   ],
@@ -88,7 +88,7 @@
       "commits": 4573,
       "commits_all": 6202,
       "language": "PHP",
-      "last": "23/12"
+      "last": "24/12"
     },
     "confereai": {
       "commits": 838,
@@ -97,10 +97,10 @@
       "last": "23/10"
     },
     "nova": {
-      "commits": 1956,
-      "commits_all": 1956,
+      "commits": 2011,
+      "commits_all": 2011,
       "language": "TypeScript",
-      "last": "23/12"
+      "last": "24/12"
     },
     "packtrack": {
       "commits": 579,
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 26727,
+  "total": 26821,
   "updated": "24/12/2026"
 }
