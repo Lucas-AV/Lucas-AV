@@ -5,11 +5,11 @@
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 28.5
+      "pct": 28.6
     },
     {
       "name": "Vue",
-      "pct": 21.5
+      "pct": 21.4
     },
     {
       "name": "PHP",
@@ -79,7 +79,7 @@
       "label": "nov"
     },
     {
-      "count": 3630,
+      "count": 3672,
       "label": "dez"
     }
   ],
@@ -97,8 +97,8 @@
       "last": "23/10"
     },
     "nova": {
-      "commits": 2083,
-      "commits_all": 2083,
+      "commits": 2089,
+      "commits_all": 2089,
       "language": "TypeScript",
       "last": "26/12"
     },
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 27065,
+  "total": 27107,
   "updated": "26/12/2026"
 }
