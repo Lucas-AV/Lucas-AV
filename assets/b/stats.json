@@ -79,16 +79,16 @@
       "label": "nov"
     },
     {
-      "count": 3804,
+      "count": 3895,
       "label": "dez"
     }
   ],
   "projects": {
     "carristas": {
-      "commits": 4577,
-      "commits_all": 6206,
+      "commits": 4579,
+      "commits_all": 6208,
       "language": "PHP",
-      "last": "24/12"
+      "last": "28/12"
     },
     "confereai": {
       "commits": 838,
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 27239,
+  "total": 27330,
   "updated": "28/12/2026"
 }
