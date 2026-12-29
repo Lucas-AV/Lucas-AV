@@ -79,13 +79,13 @@
       "label": "nov"
     },
     {
-      "count": 4154,
+      "count": 4223,
       "label": "dez"
     }
   ],
   "projects": {
     "carristas": {
-      "commits": 4592,
+      "commits": 4589,
       "commits_all": 6221,
       "language": "PHP",
       "last": "29/12"
@@ -97,8 +97,8 @@
       "last": "29/12"
     },
     "nova": {
-      "commits": 2119,
-      "commits_all": 2119,
+      "commits": 2123,
+      "commits_all": 2123,
       "language": "TypeScript",
       "last": "29/12"
     },
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 27584,
+  "total": 27653,
   "updated": "29/12/2026"
 }
