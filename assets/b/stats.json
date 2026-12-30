@@ -9,7 +9,7 @@
     },
     {
       "name": "Vue",
-      "pct": 21.0
+      "pct": 21.1
     },
     {
       "name": "PHP",
@@ -71,22 +71,22 @@
       "label": "set"
     },
     {
-      "count": 7065,
+      "count": 7066,
       "label": "out"
     },
     {
-      "count": 4019,
+      "count": 4021,
       "label": "nov"
     },
     {
-      "count": 4582,
+      "count": 4734,
       "label": "dez"
     }
   ],
   "projects": {
     "carristas": {
-      "commits": 4623,
-      "commits_all": 6261,
+      "commits": 4652,
+      "commits_all": 6298,
       "language": "PHP",
       "last": "30/12"
     },
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 28007,
+  "total": 28162,
   "updated": "30/12/2026"
 }
