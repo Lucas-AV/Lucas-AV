@@ -1,6 +1,6 @@
 {
   "active_days": 307,
-  "current_streak": 58,
+  "current_streak": 59,
   "days": 365,
   "languages": [
     {
@@ -13,11 +13,11 @@
     },
     {
       "name": "PHP",
-      "pct": 20.4
+      "pct": 20.5
     },
     {
       "name": "JavaScript",
-      "pct": 20.2
+      "pct": 20.1
     },
     {
       "name": "Python",
@@ -79,14 +79,14 @@
       "label": "nov"
     },
     {
-      "count": 4734,
+      "count": 4776,
       "label": "dez"
     }
   ],
   "projects": {
     "carristas": {
-      "commits": 4652,
-      "commits_all": 6298,
+      "commits": 4667,
+      "commits_all": 6313,
       "language": "PHP",
       "last": "30/12"
     },
@@ -97,8 +97,8 @@
       "last": "29/12"
     },
     "nova": {
-      "commits": 2137,
-      "commits_all": 2137,
+      "commits": 2138,
+      "commits_all": 2138,
       "language": "TypeScript",
       "last": "30/12"
     },
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 28162,
-  "updated": "30/12/2026"
+  "total": 28202,
+  "updated": "31/12/2026"
 }
