@@ -5,7 +5,7 @@
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 29.4
+      "pct": 29.3
     },
     {
       "name": "Vue",
@@ -79,16 +79,16 @@
       "label": "nov"
     },
     {
-      "count": 4776,
+      "count": 4781,
       "label": "dez"
     }
   ],
   "projects": {
     "carristas": {
-      "commits": 4667,
+      "commits": 4665,
       "commits_all": 6313,
       "language": "PHP",
-      "last": "30/12"
+      "last": "31/12"
     },
     "confereai": {
       "commits": 838,
@@ -97,10 +97,10 @@
       "last": "29/12"
     },
     "nova": {
-      "commits": 2138,
-      "commits_all": 2138,
+      "commits": 2142,
+      "commits_all": 2142,
       "language": "TypeScript",
-      "last": "30/12"
+      "last": "31/12"
     },
     "packtrack": {
       "commits": 579,
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 28202,
+  "total": 28207,
   "updated": "31/12/2026"
 }
