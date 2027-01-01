@@ -5,7 +5,7 @@
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 29.6
+      "pct": 29.7
     },
     {
       "name": "Vue",
@@ -17,7 +17,7 @@
     },
     {
       "name": "JavaScript",
-      "pct": 20.1
+      "pct": 20.0
     },
     {
       "name": "Python",
@@ -34,10 +34,6 @@
   ],
   "longest_streak": 62,
   "months": [
-    {
-      "count": 580,
-      "label": "jan"
-    },
     {
       "count": 314,
       "label": "fev"
@@ -79,8 +75,12 @@
       "label": "nov"
     },
     {
-      "count": 4809,
+      "count": 4813,
       "label": "dez"
+    },
+    {
+      "count": 0,
+      "label": "jan"
     }
   ],
   "projects": {
@@ -97,8 +97,8 @@
       "last": "29/12"
     },
     "nova": {
-      "commits": 2157,
-      "commits_all": 2157,
+      "commits": 2160,
+      "commits_all": 2160,
       "language": "TypeScript",
       "last": "31/12"
     },
@@ -127,6 +127,6 @@
       "last": "02/12"
     }
   },
-  "total": 28235,
-  "updated": "31/12/2026"
+  "total": 28239,
+  "updated": "01/01/2027"
 }
